@@ -957,6 +957,7 @@
     "localUrl": "Indirizzo del server",
     "localModel": "Modello",
     "localVoice": "Voce",
+    "localKey": "Chiave API (facoltativa)",
     "speed": "Velocità",
     "accent": "Accento",
     "accent_en-US": "Americano",

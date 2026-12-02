@@ -3,7 +3,7 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApp } from "../store";
 import { getSetting, isCompanion, isTauri, isWeb, setSetting } from "../db";
-import { elevenVoice, getElevenKey, loadKokoro, loadPiper, localTts, sayWithEleven, sayWithLocal, setElevenKey, speak, speakingWith, TTS_KEY, ttsProvider, ttsSpeaks, useTtsPreparing, ACCENTS, SPEED, ttsAccent, ttsSpeed, type TtsProvider } from "../tts";
+import { elevenVoice, getElevenKey, getLocalTtsKey, setLocalTtsKey, loadKokoro, loadPiper, localTts, sayWithEleven, sayWithLocal, setElevenKey, speak, speakingWith, TTS_KEY, ttsProvider, ttsSpeaks, useTtsPreparing, ACCENTS, SPEED, ttsAccent, ttsSpeed, type TtsProvider } from "../tts";
 import { ELEVEN_VOICES, LOCAL_TTS } from "../ttsCloud";
 import { Icon } from "../icons";
 import { HelpButton } from "../Help";
@@ -237,17 +237,20 @@ function LocalTtsSheet({ onSaved, onCancel }: { onSaved: () => void; onCancel: (
   const [c, setC] = useState(LOCAL_TTS);
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { localTts().then(setC); }, []);
+  const [key, setKey] = useState(""); // optional: servers and routers that ask for one (e.g. 9router); kept in the keychain
+  useEffect(() => { localTts().then(setC); getLocalTtsKey().then((k) => setKey(k ?? "")).catch(() => {}); }, []);
   const cfg = { baseURL: c.baseURL.trim(), model: c.model.trim(), voice: c.voice.trim() };
-  const ready = !!(cfg.baseURL && cfg.model && cfg.voice);
+  const ready = !!(cfg.baseURL && cfg.model); // voice may be blank: some router models have only one
   const test = async () => {
     setBusy(true); setStatus(null);
-    try { await sayWithLocal(HELLO[lang] ?? HELLO.en, cfg); setStatus({ ok: true, msg: t("voice.connected") }); }
+    try { await sayWithLocal(HELLO[lang] ?? HELLO.en, cfg, key.trim()); setStatus({ ok: true, msg: t("voice.connected") }); }
     catch (e) { setStatus({ ok: false, msg: `${t("ai.connectFailed")}: ${e instanceof Error ? e.message : String(e)}` }); }
     finally { setBusy(false); }
   };
   const save = async () => {
     setBusy(true);
+    try { await setLocalTtsKey(key.trim() || null); }
+    catch (e) { setBusy(false); return setStatus({ ok: false, msg: String(e instanceof Error ? e.message : e) }); }
     await setSetting("tts.local", JSON.stringify(cfg));
     await setSetting(TTS_KEY, "local");
     toast(t("voice.saved"));
@@ -265,6 +268,9 @@ function LocalTtsSheet({ onSaved, onCancel }: { onSaved: () => void; onCancel: (
       {field("baseURL", t("voice.localUrl"))}
       {field("model", t("voice.localModel"))}
       {field("voice", t("voice.localVoice"))}
+      <label className="od-field"><b>{t("voice.localKey")}</b>
+        <input className="input" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} />
+      </label>
       {status && <p className="small" role="status" style={{ color: status.ok ? "var(--green)" : "var(--red)", overflowWrap: "anywhere" }}>{status.msg}</p>}
       <div className="od-stack sheet-actions" style={gap("var(--s-3)")}>
         <div className="od-row" style={gap("var(--s-3)")}>

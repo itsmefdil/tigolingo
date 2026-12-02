@@ -926,6 +926,7 @@
     "localUrl": "Sunucu adresi",
     "localModel": "Model",
     "localVoice": "Ses",
+    "localKey": "API anahtarı (isteğe bağlı)",
     "speed": "Hız",
     "accent": "Aksan",
     "accent_en-US": "Amerikan",

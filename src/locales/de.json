@@ -934,6 +934,7 @@
     "localUrl": "Serveradresse",
     "localModel": "Modell",
     "localVoice": "Stimme",
+    "localKey": "API-Schlüssel (optional)",
     "speed": "Tempo",
     "accent": "Akzent",
     "accent_en-US": "Amerikanisch",

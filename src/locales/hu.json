@@ -934,6 +934,7 @@
     "localUrl": "Szervercím",
     "localModel": "Modell",
     "localVoice": "Hang",
+    "localKey": "API-kulcs (opcionális)",
     "speed": "Sebesség",
     "accent": "Akcentus",
     "accent_en-US": "Amerikai",
