@@ -10,12 +10,23 @@ test("ElevenLabs request: voice in the path, key header, turbo model with the la
 });
 
 test("local speech server: /v1/audio/speech once, whether or not the address ends in /v1", () => {
-  for (const baseURL of ["http://localhost:8880", "http://localhost:8880/", "http://localhost:8880/v1/"]) {
+  for (const baseURL of ["http://localhost:8880", "http://localhost:8880/", "http://localhost:8880/v1/", "http://localhost:8880/v1/audio/speech", "http://localhost:8880/v1/audio/speech/"]) {
     assert.equal(localRequest({ ...LOCAL_TTS, baseURL }, "Hi").url, "http://localhost:8880/v1/audio/speech");
   }
   const r = localRequest(LOCAL_TTS, "Hi");
   assert.equal(r.headers.Authorization, "Bearer local");
   assert.deepEqual(JSON.parse(r.body), { model: "kokoro", voice: "af_heart", input: "Hi", response_format: "mp3" });
+});
+
+test("self-hosted server or router (e.g. 9router): the learner's API key as the bearer token, the dummy when blank", () => {
+  assert.equal(localRequest(LOCAL_TTS, "Hi", 1, "sk-123").headers.Authorization, "Bearer sk-123");
+  assert.equal(localRequest(LOCAL_TTS, "Hi", 1, "  ").headers.Authorization, "Bearer local");
+  assert.equal(localRequest(LOCAL_TTS, "Hi", 1, null).headers.Authorization, "Bearer local");
+});
+
+test("blank voice: left out of the body (router models with one voice, e.g. 9router's google-tts/en)", () => {
+  const body = JSON.parse(localRequest({ baseURL: "http://localhost:20128/v1/audio/speech", model: "google-tts/en", voice: " " }, "Hi").body);
+  assert.deepEqual(body, { model: "google-tts/en", input: "Hi", response_format: "mp3" });
 });
 
 test("speed: sent only when not 1; ElevenLabs gets it clamped to 0.7–1.2", () => {

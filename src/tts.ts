@@ -35,6 +35,13 @@ export async function setElevenKey(value: string | null) {
 }
 /** The learner's ElevenLabs voice ids (device settings "tts.eleven.voice.f/m"), else the defaults. */
 export const elevenVoice = async (gender: "f" | "m" = "f") => (await getSetting(`tts.eleven.voice.${gender}`)) || ELEVEN_VOICES[gender];
+/** The local speech server's API key (keychain "tts-key.local"); optional, for servers and routers that ask for one. */
+const LOCAL_DEV_KEY = "sprigo.devkey.localtts";
+export const getLocalTtsKey = () => (isTauri ? invoke<string | null>("secret_get", { key: "tts-key.local" }) : Promise.resolve(localStorage.getItem(LOCAL_DEV_KEY)));
+export async function setLocalTtsKey(value: string | null) {
+  if (isTauri) return invoke("secret_set", { key: "tts-key.local", value });
+  value ? localStorage.setItem(LOCAL_DEV_KEY, value) : localStorage.removeItem(LOCAL_DEV_KEY);
+}
 /** The local speech server (device setting "tts.local"). */
 export const localTts = async (): Promise<LocalTts> => ({ ...LOCAL_TTS, ...JSON.parse((await getSetting("tts.local")) ?? "{}") });
 const http = (isTauri ? tauriFetch : window.fetch.bind(window)) as typeof fetch;
@@ -324,9 +331,9 @@ const elevenLine = (text: string, lang: string, voice: string, key?: string, spe
   });
 
 /** Settings' test for the local server: no fallback, so an unreachable server throws; resolves once audio starts. */
-export async function sayWithLocal(text: string, c: LocalTts) {
+export async function sayWithLocal(text: string, c: LocalTts, key?: string | null) {
   stopSpeaking();
-  await viaBytes(`test:local\n${text}`, async () => localRequest(c, text), seq, () => {});
+  await viaBytes(`test:local\n${text}`, async () => localRequest(c, text, 1, key), seq, () => {});
 }
 
 /** Settings' test: speaks with this key and voice, no fallback, so a bad key throws; resolves once audio starts. */
@@ -371,7 +378,7 @@ export async function speak(text: string, lang: string, voice?: Voice, started?:
     try {
       lastEngine = local[0];
       if (local[0] === "elevenlabs") await viaBytes(`elevenlabs:${local[1]}:${rate}\n${text}`, elevenLine(text, lang, local[1], undefined, rate), mine, done);
-      else if (local[0] === "local") await viaBytes(`local:${local[1]}:${rate}\n${text}`, async () => localRequest(JSON.parse(local[1]), text, rate), mine, done);
+      else if (local[0] === "local") await viaBytes(`local:${local[1]}:${rate}\n${text}`, async () => localRequest(JSON.parse(local[1]), text, rate, await getLocalTtsKey().catch(() => null)), mine, done);
       else await viaWorker(local[0], text, local[1], mine, done, rate);
       return over;
     } catch (e) {
