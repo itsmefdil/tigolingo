@@ -58,7 +58,7 @@ test("help answers setup questions in the app, also from a setting's ?", async (
   await page.locator(".od-row").filter({ has: page.getByText("Help & FAQ", { exact: true }) }).getByRole("button", { name: "Open" }).click();
   const help = page.getByRole("dialog");
   await help.getByText("Where is my data?").click();
-  await expect(help.getByText(/Application Support\/com\.ozerozdas\.sprigo/)).toBeVisible();
+  await expect(help.getByText(/Application Support\/com\.itsmefdil\.tigolingo/)).toBeVisible();
   await expect(help.getByRole("link", { name: "More on the wiki" }).first()).toHaveAttribute("href", /\/wiki\/FAQ$/);
   await help.getByRole("button", { name: "Close" }).click();
 

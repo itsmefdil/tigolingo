@@ -1,6 +1,6 @@
 // Japanese text, tokenized in src/ja.worker.ts: words for tap-a-word and readings for furigana. Loaded on first use.
 import { useEffect, useState } from "react";
-import type { JaToken } from "./furigana";
+import type { JaToken } from "./ruby";
 
 export const isJapanese = (lang?: string) => !!lang && lang.split("-")[0] === "ja";
 
