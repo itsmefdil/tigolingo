@@ -7,7 +7,7 @@ import { lessonWord } from "./lessons";
 import { tokens, type Lookup } from "./lookup";
 import { normalize, spaceless } from "./activities";
 import { Furigana, Ruby } from "./Furigana";
-import { rubyParts } from "./furigana";
+import { rubyParts } from "./ruby";
 import { useJaTokens } from "./japanese";
 import { SpeakButton } from "./SpeakButton";
 import { Icon } from "./icons";

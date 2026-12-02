@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { furigana, rubyParts, toHiragana } from "./furigana.ts";
+import { furigana, rubyParts, toHiragana } from "./ruby.ts";
 
 test("each kanji run gets its own part of the reading", () => {
   assert.deepEqual(rubyParts("食べる", "タベル"), [{ text: "食", rt: "た" }, { text: "べる" }]);

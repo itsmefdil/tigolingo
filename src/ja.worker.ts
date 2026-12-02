@@ -2,7 +2,7 @@
 // building the dictionary takes a second or two and ~100 MB; it starts on the first Japanese text and stays loaded.
 import kuromoji from "kuromoji";
 import Loader from "kuromoji/src/loader/BrowserDictionaryLoader.js";
-import type { JaToken } from "./furigana";
+import type { JaToken } from "./ruby";
 
 // Shipped with the app (Vite copies each file it is pointed at), so it works offline. ~17 MB gzipped.
 const DICT: Record<string, string> = {

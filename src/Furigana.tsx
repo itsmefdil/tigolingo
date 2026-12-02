@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import { useApp } from "./store";
-import { furigana, hasKanji, type RubyPart } from "./furigana";
+import { furigana, hasKanji, type RubyPart } from "./ruby";
 import { useJaTokens } from "./japanese";
 
 /** Ruby parts as <ruby> elements; plain runs as text. */
