@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useApp } from "../store";
 import { getSetting, isCompanion, isTauri, isWeb, setSetting } from "../db";
 import { elevenVoice, getElevenKey, getLocalTtsKey, setLocalTtsKey, loadKokoro, loadPiper, localTts, sayWithEleven, sayWithLocal, setElevenKey, speak, speakingWith, TTS_KEY, ttsProvider, ttsSpeaks, useTtsPreparing, ACCENTS, SPEED, ttsAccent, ttsSpeed, type TtsProvider } from "../tts";
-import { ELEVEN_VOICES, LOCAL_TTS } from "../ttsCloud";
+import { ELEVEN_VOICES, LOCAL_TTS, type LocalTts } from "../ttsCloud";
 import { Icon } from "../icons";
 import { HelpButton } from "../Help";
 import { deepgramTranscribe, downloadWhisper, getDeepgramKey, listen, pickWhisper, removeWhisper, resetSttReady, setDeepgramKey, sttProvider, sttReady, whisperModels, type Listener, type SttProvider, type WhisperModel } from "../stt";
@@ -239,11 +239,13 @@ function LocalTtsSheet({ onSaved, onCancel }: { onSaved: () => void; onCancel: (
   const [busy, setBusy] = useState(false);
   const [key, setKey] = useState(""); // optional: servers and routers that ask for one (e.g. 9router); kept in the keychain
   useEffect(() => { localTts().then(setC); getLocalTtsKey().then((k) => setKey(k ?? "")).catch(() => {}); }, []);
-  const cfg = { baseURL: c.baseURL.trim(), model: c.model.trim(), voice: c.voice.trim() };
+  // The format the server makes stays with the config it was found for; changing a field asks for MP3 again.
+  const voiceM = c.voiceM?.trim();
+  const cfg: LocalTts = { baseURL: c.baseURL.trim(), model: c.model.trim(), voice: c.voice.trim(), ...(voiceM ? { voiceM } : {}), ...(c.format ? { format: c.format } : {}) };
   const ready = !!(cfg.baseURL && cfg.model); // voice may be blank: some router models have only one
   const test = async () => {
     setBusy(true); setStatus(null);
-    try { await sayWithLocal(HELLO[lang] ?? HELLO.en, cfg, key.trim()); setStatus({ ok: true, msg: t("voice.connected") }); }
+    try { const used = await sayWithLocal(HELLO[lang] ?? HELLO.en, cfg, key.trim()); if (used.format !== cfg.format) setC((x) => ({ ...x, format: used.format })); setStatus({ ok: true, msg: t("voice.connected") }); }
     catch (e) { setStatus({ ok: false, msg: `${t("ai.connectFailed")}: ${e instanceof Error ? e.message : String(e)}` }); }
     finally { setBusy(false); }
   };
@@ -256,9 +258,9 @@ function LocalTtsSheet({ onSaved, onCancel }: { onSaved: () => void; onCancel: (
     toast(t("voice.saved"));
     onSaved();
   };
-  const field = (k: keyof typeof c, label: string) => (
+  const field = (k: "baseURL" | "model" | "voice" | "voiceM", label: string) => (
     <label className="od-field"><b>{label}</b>
-      <input className="input" spellCheck={false} value={c[k]} placeholder={LOCAL_TTS[k]} onChange={(e) => setC({ ...c, [k]: e.target.value })} />
+      <input className="input" spellCheck={false} value={c[k] ?? ""} placeholder={LOCAL_TTS[k]} onChange={(e) => setC({ ...c, [k]: e.target.value, format: k === "voiceM" ? c.format : undefined })} />
     </label>
   );
   return (
@@ -268,6 +270,7 @@ function LocalTtsSheet({ onSaved, onCancel }: { onSaved: () => void; onCancel: (
       {field("baseURL", t("voice.localUrl"))}
       {field("model", t("voice.localModel"))}
       {field("voice", t("voice.localVoice"))}
+      {field("voiceM", t("voice.localVoiceM"))}
       <label className="od-field"><b>{t("voice.localKey")}</b>
         <input className="input" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} />
       </label>
