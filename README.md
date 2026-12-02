@@ -95,9 +95,27 @@ Tigolingo works like the language apps you know: a path of short lessons, unit b
 | <img src="docs/screenshots/tigolingo/settings-voice.jpg" alt="Settings, AI and voice tab"> | <img src="docs/screenshots/tigolingo/tts-server.jpg" alt="Cloud speech server settings: address, model, voices and API key"> |
 | Settings → AI & voice | Cloud or self-hosted voices |
 
-## Build and run
+## Download
 
-There are no prebuilt releases, so build from source. You need:
+Get the installer for your system from the [latest release](https://github.com/itsmefdil/tigolingo/releases/latest):
+
+| System | File |
+|---|---|
+| Linux | `.deb` (Debian, Ubuntu), `.rpm` (Fedora), or `.AppImage` (any distribution) |
+| Windows | `.exe` or `.msi` (x64 and ARM) |
+| macOS | `.dmg` (Apple silicon `aarch64`, Intel `x64`) |
+
+The macOS app is not notarized by Apple. After moving it to Applications, run this once, or macOS says the app is damaged:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Tigolingo.app
+```
+
+Tigolingo updates itself: when a new version is out, it offers to install it (Settings → Profile → Check for updates).
+
+## Build from source
+
+You need:
 - [Bun](https://bun.sh);
 - Node.js 22 or newer (the unit tests run on `node --test`);
 - Rust;
@@ -118,7 +136,6 @@ Then pick an AI provider in **Settings → AI & voice → AI provider**.
 
 - In live lessons, the tutor's voice breaks up on a Bluetooth (A2DP) speaker. WebKitGTK opens a new audio stream for each sentence, and the speaker drops the start of each one. The built-in speaker works.
 - On Linux, WebKitGTK's DMA-BUF renderer is turned off at startup because it made the window flicker on AMD GPUs.
-- The app does not update itself. Pull and rebuild to update.
 
 ## Your data folder
 
