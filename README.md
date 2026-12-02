@@ -9,6 +9,21 @@
 > [!NOTE]
 > Tigolingo is a fork of [Sprigo](https://github.com/ozerozdas/sprigo) by Mehmet Özer Özdaş, maintained by Fadilah Riczky for personal use.
 
+## A free, open-source alternative to Duolingo
+
+Tigolingo works like the language apps you know: a path of short lessons, unit by unit, with XP, daily quests, a streak and a league. It is different in a few ways:
+
+- **Free and open source.** No subscription, no ads, no account. The code is MIT-licensed.
+- **It runs on your computer.** Your progress stays in a local database. With a local model (Ollama or LM Studio), the AI runs on your computer too.
+- **You talk, not only tap.** A tutor holds live spoken conversations with you, and characters roleplay real-life scenes and correct you as you go.
+- **Lessons are written for you.** The AI writes each lesson from the course's words and grammar, and brings back your recent mistakes.
+- **You choose the AI and the voice.** Use a local model or any cloud provider, the built-in voices or your own speech server.
+- **Courses are plain files.** Each course is a YAML file you can read, edit or add to.
+
+## Why "Tigolingo"?
+
+**Tigo** + **lingo**. Tigo is the tiger cub in the app icon, who sits in the tutor's speech bubble; *lingo* is an everyday word for language. A tiger cub is curious and not afraid to try, and that is the right attitude for speaking a new language: say it out loud, make mistakes, keep going. The orange and gold colours come from Tigo too.
+
 ## What you can do
 
 ### Courses
