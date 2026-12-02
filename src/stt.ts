@@ -6,9 +6,14 @@ import { isTauri, isCompanion, getSetting } from "./db";
 import { VAD, VAD_IDLE, concat, cutTo, loudness, resample, rms, vadStep, type VadEvent } from "./audio";
 import { wav16 } from "./wav";
 import { speechMetrics, type Utterance } from "./speech";
+import { STT_SERVER, transcriptText, transcriptionForm, transcriptionUrl, type SttServer } from "./sttCloud";
 
-export type SttProvider = "whisper" | "deepgram";
-export const sttProvider = async (): Promise<SttProvider> => ((await getSetting("stt")) === "deepgram" ? "deepgram" : "whisper");
+/** "server": an OpenAI-compatible transcription server (OpenRouter, 9router, …), so nothing runs on this computer. */
+export type SttProvider = "whisper" | "deepgram" | "server";
+export const sttProvider = async (): Promise<SttProvider> => {
+  const v = await getSetting("stt");
+  return v === "deepgram" || v === "server" ? v : "whisper";
+};
 
 // ponytail: the dev browser preview has no keychain, so it keeps the key in localStorage. Never used in the app.
 const DEV_KEY = "sprigo.devkey.deepgram";
@@ -42,10 +47,34 @@ export function downloadWhisper(name: WhisperModel, onProgress: (p: number) => v
   return invoke("stt_download", { name, progress });
 }
 
+// ponytail: the dev browser preview has no keychain, so it keeps the key in localStorage. Never used in the app.
+const SERVER_DEV_KEY = "sprigo.devkey.sttserver";
+/** The speech server's API key (keychain "stt-key.server"); optional, a self-hosted server may not need one. */
+export const getSttServerKey = () => (isTauri ? invoke<string | null>("secret_get", { key: "stt-key.server" }) : Promise.resolve(localStorage.getItem(SERVER_DEV_KEY)));
+export async function setSttServerKey(value: string | null) {
+  if (isTauri) return invoke("secret_set", { key: "stt-key.server", value });
+  value ? localStorage.setItem(SERVER_DEV_KEY, value) : localStorage.removeItem(SERVER_DEV_KEY);
+}
+/** The speech server (device setting "stt.server"). */
+export const sttServer = async (): Promise<SttServer> => ({ ...STT_SERVER, ...JSON.parse((await getSetting("stt.server")) ?? "{}") });
+/** Transcript of a 16 kHz WAV from the speech server; throws with the server's message on HTTP errors. */
+export async function serverTranscribe(wav: Uint8Array, lang: string, c?: SttServer, key?: string | null): Promise<string> {
+  c ??= await sttServer();
+  if (key === undefined) key = await getSttServerKey().catch(() => null);
+  const r = await http(transcriptionUrl(c.baseURL), {
+    method: "POST", headers: key?.trim() ? { Authorization: `Bearer ${key.trim()}` } : {}, body: transcriptionForm(c, wav, lang),
+    signal: AbortSignal.timeout(30_000),
+  });
+  if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 300)}`);
+  return transcriptText(await r.json());
+}
+
 let ready: Promise<boolean> | undefined;
-/** Speaking available? Deepgram: key present. Whisper: model present in this build (always false in the browser preview). */
+/** Speaking available? Deepgram: key present. Server: address and model set. Whisper: model present in this build (always false in the browser preview). */
 export const sttReady = () => (ready ??= (async () => {
-  if ((await sttProvider()) === "deepgram") return !!(await getDeepgramKey().catch(() => null));
+  const p = await sttProvider();
+  if (p === "deepgram") return !!(await getDeepgramKey().catch(() => null));
+  if (p === "server") { const c = await sttServer(); return !!(c.baseURL.trim() && c.model.trim()); }
   return isTauri ? invoke<boolean>("stt_ready").catch(() => false) : isCompanion;
 })());
 /** Call after the provider or the key changes. */
@@ -151,7 +180,9 @@ export type Recording = ReturnType<typeof startRecording>;
 /** Transcript of raw mic samples at `rate` Hz; under 0.3 s counts as nothing said. */
 async function transcribeSamples(all: Float32Array, rate: number, lang: string): Promise<string> {
   if (all.length < rate * 0.3) return "";
-  if ((await sttProvider()) === "deepgram") return deepgramTranscribe(wav16(resample(all, rate)), lang);
+  const p = await sttProvider();
+  if (p === "deepgram") return deepgramTranscribe(wav16(resample(all, rate)), lang);
+  if (p === "server" && !isCompanion) return serverTranscribe(wav16(resample(all, rate)), lang); // ponytail: the phone uses the desktop's whisper
   if (isCompanion) { // phone: the desktop's whisper (src-tauri/src/companion.rs), raw f32 samples
     const r = await fetch(`/transcribe?lang=${encodeURIComponent(lang)}`, { method: "POST", headers: { "X-Sprigo": "1" }, body: resample(all, rate) as BodyInit });
     if (!r.ok) throw new Error(await r.text());
