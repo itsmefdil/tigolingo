@@ -1,0 +1,644 @@
+# Japanese course. Hierarchy: levels (CEFR) > units > steps > activities.
+# Activities name only a type (+ optional count and hints like scenario/goal); the AI writes the content
+# from the step's title, description, vocabulary, grammar and the level. Types: see src/course.ts.
+#
+# Japanese is taught on the JLPT scale. The levels are keyed by CEFR (the app's internal key) and carry
+# their JLPT name in `label`: A1 = N5, A2 = N4, B1 = N3, B2 = N2, C1 = N1. The app shows the label, and the
+# AI prompts say "JLPT N5 (about CEFR A1)".
+#
+# Vocabulary is written the way a learner at that level reads it: N5 kanji where the word has one,
+# kana otherwise.
+name: Japanese
+native_name: 日本語
+iso: ja
+flag: 🇯🇵
+level_system: JLPT
+
+# Step and unit ids are ASCII-only (regex in src/course.ts); they key user progress and must never
+# be renamed once shipped.
+levels:
+  A1:
+    label: N5
+    title: Beginner
+    description: >
+      Read and understand typical expressions and sentences written in hiragana, katakana and
+      basic kanji, and follow slow, short conversations about everyday topics.
+
+    units:
+      - id: aisatsu
+        title: Greetings & Introductions
+        description: Meet people, introduce yourself and be polite.
+        icon: 👋
+        steps:
+          - id: ja-greetings
+            title: Basic Greetings
+            description: Greetings and farewells for different times of day.
+            vocabulary: [おはようございます, こんにちは, こんばんは, おやすみなさい, さようなら, "じゃあ、また"]
+            grammar:
+              - pattern: "おはようございます。"
+              - pattern: "こんにちは。"
+              - pattern: "じゃあ、また明日。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: word_select, count: 2 }
+              - { type: match }
+              - { type: listen_select, count: 2 }
+              - { type: speak }
+          - id: ja-introduce-yourself
+            title: Introduce Yourself
+            description: Say your name and ask someone theirs.
+            vocabulary: [はじめまして, 私, 名前, "どうぞよろしくお願いします", "〜さん", お名前]
+            grammar:
+              - pattern: "はじめまして。{name}です。"
+              - pattern: "私は{name}です。"
+              - pattern: "お名前は何ですか。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: word_select, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: match }
+              - { type: listen_select, count: 2 }
+          - id: ja-polite-words
+            title: Thanks & Apologies
+            description: Thank people, apologise and get someone's attention.
+            vocabulary: [ありがとうございます, すみません, ごめんなさい, いいえ, はい, "どういたしまして", "お願いします"]
+            grammar:
+              - pattern: "どうもありがとうございます。"
+              - pattern: "すみません、{thing}をお願いします。"
+              - pattern: "いいえ、どういたしまして。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: multiple_choice, count: 2 }
+              - { type: match }
+              - { type: word_bank, count: 2 }
+              - { type: dialogue }
+          - id: ja-nationality
+            title: Countries & Nationality
+            description: Say where you are from and what your nationality is.
+            vocabulary: [日本, インドネシア, アメリカ, 国, "〜人", "〜語", どこ, 学生]
+            grammar:
+              - pattern: "{name}さんはインドネシア人です。"
+              - pattern: "お国はどちらですか。"
+              - pattern: "私は学生じゃありません。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: word_select, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: translate, count: 2 }
+              - { type: speak }
+
+      - id: kazu
+        title: Numbers & Time
+        description: Count, tell the time and name the days.
+        icon: 🔢
+        steps:
+          - id: ja-numbers-1-10
+            title: Numbers 1–10
+            description: Count from zero to ten.
+            vocabulary: [ゼロ, 一, 二, 三, 四, 五, 六, 七, 八, 九, 十]
+            grammar:
+              - pattern: "電話番号は何番ですか。"
+              - pattern: "四（よん／し）、七（なな／しち）、九（きゅう／く）"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: listen_select, count: 3 }
+              - { type: match }
+              - { type: word_select, count: 2 }
+          - id: ja-big-numbers
+            title: Big Numbers & Prices
+            description: Count to ten thousand and ask how much something costs.
+            vocabulary: [百, 千, 万, 円, いくら, 高い, 安い]
+            grammar:
+              - pattern: "これはいくらですか。"
+              - pattern: "三百円です。"
+              - pattern: "千五百円"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: listen_select, count: 2 }
+              - { type: multiple_choice, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: dialogue }
+          - id: ja-telling-time
+            title: Telling the Time
+            description: Ask and say what time it is.
+            vocabulary: [今, "〜時", "〜分", 半, 午前, 午後, 何時]
+            grammar:
+              - pattern: "今、何時ですか。"
+              - pattern: "午後三時半です。"
+              - pattern: "九時から五時まで"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: image_select, count: 2 }
+              - { type: listen_select, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: speak }
+          - id: ja-days-dates
+            title: Days of the Week
+            description: Name the days and talk about today, tomorrow and yesterday.
+            vocabulary: [月曜日, 火曜日, 水曜日, 木曜日, 金曜日, 土曜日, 日曜日, 今日, 明日, 昨日]
+            grammar:
+              - pattern: "今日は何曜日ですか。"
+              - pattern: "明日は土曜日です。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: match }
+              - { type: word_select, count: 2 }
+              - { type: word_bank, count: 2 }
+              - { type: translate, count: 2 }
+
+      - id: kazoku
+        title: Family & People
+        description: Talk about your family and describe people.
+        icon: 👪
+        steps:
+          - id: ja-my-family
+            title: My Family
+            description: Name the members of your own family.
+            vocabulary: [家族, 父, 母, 兄, 姉, 弟, 妹, 子ども]
+            grammar:
+              - pattern: "私の家族は四人です。"
+              - pattern: "兄が一人います。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: image_select, count: 2 }
+              - { type: match }
+              - { type: fill_blank, count: 2 }
+              - { type: listen_select, count: 2 }
+          - id: ja-other-family
+            title: Someone Else's Family
+            description: Use the polite words for another person's family.
+            vocabulary: [お父さん, お母さん, お兄さん, お姉さん, ご家族, 兄弟]
+            grammar:
+              - pattern: "ご家族は何人ですか。"
+              - pattern: "お兄さんはいますか。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: multiple_choice, count: 2 }
+              - { type: match }
+              - { type: word_bank, count: 2 }
+              - { type: dialogue }
+          - id: ja-describing-people
+            title: Describing People
+            description: Say what someone is like with basic adjectives.
+            vocabulary: [背が高い, 若い, 元気, きれい, やさしい, 友だち, 人]
+            grammar:
+              - pattern: "母はやさしいです。"
+              - pattern: "友だちはとても元気な人です。"
+              - pattern: "あまり背が高くないです。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: word_select, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: error_correct }
+              - { type: translate, count: 2 }
+          - id: ja-jobs
+            title: Jobs
+            description: Say what you and others do for a living.
+            vocabulary: [会社員, 先生, 医者, 学生, 仕事, 会社, 大学]
+            grammar:
+              - pattern: "お仕事は何ですか。"
+              - pattern: "父は会社員です。"
+              - pattern: "{name}さんも先生ですか。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: image_select, count: 2 }
+              - { type: listen_select, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: speak }
+
+      - id: tabemono
+        title: Food & Drink
+        description: Name foods and drinks, order and say what you like.
+        icon: 🍙
+        steps:
+          - id: ja-foods
+            title: Everyday Food
+            description: Common foods and meals of the day.
+            vocabulary: [ご飯, パン, 肉, 魚, 野菜, くだもの, 朝ご飯, 昼ご飯, 晩ご飯]
+            grammar:
+              - pattern: "朝ご飯にパンを食べます。"
+              - pattern: "魚を食べますか。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: image_select, count: 2 }
+              - { type: match }
+              - { type: word_select, count: 2 }
+              - { type: listen_select, count: 2 }
+          - id: ja-drinks
+            title: Drinks
+            description: Ask for something to drink.
+            vocabulary: [水, お茶, コーヒー, 牛乳, ジュース, 飲む, 飲み物]
+            grammar:
+              - pattern: "何を飲みますか。"
+              - pattern: "お茶を飲みます。"
+              - pattern: "コーヒーはあまり飲みません。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: word_select, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: word_bank, count: 2 }
+              - { type: speak }
+          - id: ja-restaurant
+            title: At a Restaurant
+            description: Order food and pay in a restaurant.
+            vocabulary: [レストラン, メニュー, "〜をください", おいしい, いただきます, ごちそうさまでした, "お会計"]
+            grammar:
+              - pattern: "ラーメンを一つください。"
+              - pattern: "メニューをお願いします。"
+              - pattern: "とてもおいしいです。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: multiple_choice, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: dialogue }
+              - { type: listen_select, count: 2 }
+          - id: ja-likes
+            title: Likes & Dislikes
+            description: Say what food you like and don't like.
+            vocabulary: [好き, 大好き, きらい, 甘い, からい, あまり, 何でも]
+            grammar:
+              - pattern: "私はすしが好きです。"
+              - pattern: "からい物はあまり好きじゃありません。"
+              - pattern: "何が好きですか。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: word_select, count: 2 }
+              - { type: error_correct }
+              - { type: translate, count: 2 }
+              - { type: speak }
+
+      - id: kaimono
+        title: Shopping
+        description: Point at things, describe them and buy them.
+        icon: 🛍️
+        steps:
+          - id: ja-this-that
+            title: This, That & That Over There
+            description: Point at things with こ・そ・あ・ど words.
+            vocabulary: [これ, それ, あれ, どれ, この, その, あの, 本, かばん]
+            grammar:
+              - pattern: "これは何ですか。"
+              - pattern: "それは私のかばんです。"
+              - pattern: "あの本はだれのですか。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: image_select, count: 2 }
+              - { type: multiple_choice, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: listen_select, count: 2 }
+          - id: ja-colours
+            title: Colours & Adjectives
+            description: Describe things with colours and い/な adjectives.
+            vocabulary: [赤い, 青い, 白い, 黒い, 大きい, 小さい, 新しい, 古い]
+            grammar:
+              - pattern: "赤いかさです。"
+              - pattern: "このくつは大きいです。"
+              - pattern: "あまり新しくないです。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: image_select, count: 2 }
+              - { type: match }
+              - { type: fill_blank, count: 2 }
+              - { type: error_correct }
+          - id: ja-counters
+            title: Counting Things
+            description: Count objects with the general counter つ and a few common ones.
+            vocabulary: [一つ, 二つ, 三つ, "〜本", "〜枚", "〜個", いくつ]
+            grammar:
+              - pattern: "りんごを三つください。"
+              - pattern: "えんぴつが二本あります。"
+              - pattern: "いくつありますか。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: multiple_choice, count: 2 }
+              - { type: listen_select, count: 2 }
+              - { type: word_bank, count: 2 }
+              - { type: speak }
+          - id: ja-at-the-store
+            title: At the Store
+            description: Ask for an item and buy it.
+            vocabulary: [店, 買う, ありますか, 見せる, これにします, シャツ, くつ]
+            grammar:
+              - pattern: "すみません、Tシャツはありますか。"
+              - pattern: "それを見せてください。"
+              - pattern: "じゃあ、これにします。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: word_select, count: 2 }
+              - { type: dialogue }
+              - { type: translate, count: 2 }
+              - { type: listen_select, count: 2 }
+
+      - id: ie
+        title: Home & Places
+        description: Say where people and things are, and find your way.
+        icon: 🏠
+        steps:
+          - id: ja-in-the-room
+            title: In the Room
+            description: Things in a room, with あります and います.
+            vocabulary: [部屋, つくえ, いす, テレビ, ベッド, ねこ, 犬, あります, います]
+            grammar:
+              - pattern: "部屋にテレビがあります。"
+              - pattern: "いすの下にねこがいます。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: image_select, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: multiple_choice, count: 2 }
+              - { type: listen_select, count: 2 }
+          - id: ja-position-words
+            title: Where Is It?
+            description: Say where something is with position words.
+            vocabulary: [上, 下, 中, 前, 後ろ, となり, 右, 左, 近く]
+            grammar:
+              - pattern: "かばんはつくえの上にあります。"
+              - pattern: "駅の前に本屋があります。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: image_select, count: 2 }
+              - { type: match }
+              - { type: word_bank, count: 2 }
+              - { type: speak }
+          - id: ja-places-in-town
+            title: Places in Town
+            description: Name the places you go to every day.
+            vocabulary: [駅, 銀行, 病院, 学校, スーパー, 郵便局, 公園, トイレ]
+            grammar:
+              - pattern: "銀行はどこですか。"
+              - pattern: "学校の近くに公園があります。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: image_select, count: 2 }
+              - { type: word_select, count: 2 }
+              - { type: listen_select, count: 2 }
+              - { type: translate, count: 2 }
+          - id: ja-directions
+            title: Asking the Way
+            description: Ask where a place is and follow simple directions.
+            vocabulary: [ここ, そこ, あそこ, どこ, まっすぐ, 曲がる, 道]
+            grammar:
+              - pattern: "すみません、駅はどこですか。"
+              - pattern: "まっすぐ行って、右に曲がってください。"
+              - pattern: "トイレはあそこです。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: multiple_choice, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: dialogue }
+              - { type: speak }
+
+      - id: mainichi
+        title: Daily Life
+        description: Talk about your day with polite verbs.
+        icon: ⏰
+        steps:
+          - id: ja-daily-verbs
+            title: My Day
+            description: Everyday actions in the ます form.
+            vocabulary: [起きる, 寝る, 食べる, 飲む, 行く, 来る, 帰る, 勉強する, 働く]
+            grammar:
+              - pattern: "毎朝六時に起きます。"
+              - pattern: "毎日日本語を勉強します。"
+              - pattern: "お酒は飲みません。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: word_select, count: 2 }
+              - { type: match }
+              - { type: fill_blank, count: 2 }
+              - { type: listen_select, count: 2 }
+          - id: ja-particles
+            title: Who, What, Where
+            description: The particles は, が, を, に, で and へ in daily sentences.
+            vocabulary: [毎日, 毎朝, 家, 会社, 図書館, 新聞, 読む]
+            grammar:
+              - pattern: "図書館で本を読みます。"
+              - pattern: "七時に家へ帰ります。"
+              - pattern: "私は毎朝新聞を読みます。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: fill_blank, count: 3 }
+              - { type: error_correct }
+              - { type: word_bank, count: 2 }
+              - { type: translate, count: 2 }
+          - id: ja-past-tense
+            title: What I Did
+            description: Talk about the past with ました and ませんでした.
+            vocabulary: [昨日, 先週, 去年, 見る, 会う, 買う, 何も]
+            grammar:
+              - pattern: "昨日、友だちに会いました。"
+              - pattern: "先週、映画を見ました。"
+              - pattern: "何も買いませんでした。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: multiple_choice, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: error_correct }
+              - { type: speak }
+          - id: ja-how-often
+            title: How Often
+            description: Say how often you do things.
+            vocabulary: [いつも, よく, ときどき, たまに, あまり, ぜんぜん, "週に〜回"]
+            grammar:
+              - pattern: "よく公園を散歩します。"
+              - pattern: "テレビはぜんぜん見ません。"
+              - pattern: "週に二回スーパーへ行きます。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: word_select, count: 2 }
+              - { type: word_bank, count: 2 }
+              - { type: translate, count: 2 }
+              - { type: dialogue }
+
+      - id: kotsu
+        title: Getting Around
+        description: Travel by train and bus, make plans and say what you want.
+        icon: 🚃
+        steps:
+          - id: ja-transport
+            title: Transport
+            description: Say how you travel with the particle で.
+            vocabulary: [電車, バス, タクシー, 自転車, 車, 飛行機, 歩いて, 地下鉄]
+            grammar:
+              - pattern: "電車で会社へ行きます。"
+              - pattern: "歩いて学校へ来ました。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: image_select, count: 2 }
+              - { type: match }
+              - { type: fill_blank, count: 2 }
+              - { type: listen_select, count: 2 }
+          - id: ja-at-the-station
+            title: At the Station
+            description: Buy a ticket and ask about trains.
+            vocabulary: [切符, "〜行き", "〜番線", 乗る, 降りる, 次, 何分]
+            grammar:
+              - pattern: "東京までの切符を一枚ください。"
+              - pattern: "次の電車は何時ですか。"
+              - pattern: "新宿で降ります。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: multiple_choice, count: 2 }
+              - { type: listen_select, count: 2 }
+              - { type: dialogue }
+              - { type: speak }
+          - id: ja-invitations
+            title: Let's Go Together
+            description: Invite someone and accept or decline.
+            vocabulary: [一緒に, 映画, 週末, いいですね, ちょっと, 都合]
+            grammar:
+              - pattern: "一緒に映画を見ませんか。"
+              - pattern: "いいですね。行きましょう。"
+              - pattern: "土曜日はちょっと……。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: word_select, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: dialogue }
+              - { type: translate, count: 2 }
+          - id: ja-wants
+            title: What I Want
+            description: Say what you want and what you want to do.
+            vocabulary: [ほしい, "〜たい", 旅行, 海, 山, 休み, 行きたい]
+            grammar:
+              - pattern: "新しいかばんがほしいです。"
+              - pattern: "夏休みに北海道へ行きたいです。"
+              - pattern: "何が食べたいですか。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: multiple_choice, count: 2 }
+              - { type: error_correct }
+              - { type: word_bank, count: 2 }
+              - { type: speak }
+
+      - id: tenki
+        title: Weather & Seasons
+        description: Talk about the weather and the seasons, and ask people to do things.
+        icon: ⛅
+        steps:
+          - id: ja-weather
+            title: Today's Weather
+            description: Say what the weather is like.
+            vocabulary: [天気, 晴れ, 雨, 雪, くもり, 風, 暑い, 寒い]
+            grammar:
+              - pattern: "今日はいい天気ですね。"
+              - pattern: "明日は雨がふります。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: image_select, count: 2 }
+              - { type: match }
+              - { type: listen_select, count: 2 }
+              - { type: speak }
+          - id: ja-seasons
+            title: Seasons
+            description: Name the seasons and say which one you like.
+            vocabulary: [春, 夏, 秋, 冬, 季節, 暖かい, 涼しい]
+            grammar:
+              - pattern: "どの季節が一番好きですか。"
+              - pattern: "日本の夏はとても暑いです。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: word_select, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: multiple_choice, count: 2 }
+              - { type: translate, count: 2 }
+          - id: ja-past-adjectives
+            title: How Was It?
+            description: Describe the past with かった and でした.
+            vocabulary: [楽しい, 寒かった, 楽しかった, 静か, にぎやか, どうでしたか]
+            grammar:
+              - pattern: "旅行はどうでしたか。"
+              - pattern: "とても楽しかったです。"
+              - pattern: "町は静かでした。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: fill_blank, count: 2 }
+              - { type: error_correct }
+              - { type: word_bank, count: 2 }
+              - { type: dialogue }
+          - id: ja-requests
+            title: Please Do This
+            description: Ask people to do things with てください.
+            vocabulary: [窓, 開ける, 閉める, 待つ, 書く, 見せる, ちょっと]
+            grammar:
+              - pattern: "窓を開けてください。"
+              - pattern: "ちょっと待ってください。"
+              - pattern: "ここに名前を書いてください。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: multiple_choice, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: listen_select, count: 2 }
+              - { type: speak }
+
+      - id: shumi
+        title: Hobbies & Plans
+        description: Talk about hobbies, what you are doing now and your plans.
+        icon: 🎨
+        steps:
+          - id: ja-hobbies
+            title: Hobbies
+            description: Say what you do in your free time.
+            vocabulary: [趣味, 音楽, 映画, スポーツ, 写真, 料理, 聞く, 泳ぐ]
+            grammar:
+              - pattern: "趣味は何ですか。"
+              - pattern: "私の趣味は写真です。"
+              - pattern: "音楽を聞くのが好きです。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: image_select, count: 2 }
+              - { type: word_select, count: 2 }
+              - { type: match }
+              - { type: speak }
+          - id: ja-right-now
+            title: Right Now
+            description: Say what someone is doing now with ています.
+            vocabulary: [今, 電話, 歌う, 遊ぶ, 待つ, 話す]
+            grammar:
+              - pattern: "今、何をしていますか。"
+              - pattern: "弟は公園で遊んでいます。"
+              - pattern: "友だちを待っています。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: fill_blank, count: 2 }
+              - { type: multiple_choice, count: 2 }
+              - { type: error_correct }
+              - { type: listen_select, count: 2 }
+          - id: ja-reasons
+            title: Because…
+            description: Give a reason with から.
+            vocabulary: [どうして, "〜から", 忙しい, 疲れる, 時間, 病気]
+            grammar:
+              - pattern: "どうして来ませんでしたか。"
+              - pattern: "忙しいですから、行きません。"
+              - pattern: "時間がありませんでしたから。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: word_bank, count: 2 }
+              - { type: fill_blank, count: 2 }
+              - { type: translate, count: 2 }
+              - { type: dialogue }
+          - id: ja-weekend-plans
+            title: Weekend Plans
+            description: Talk about what you will do and what you did at the weekend.
+            vocabulary: [週末, 予定, 来週, 何か, どこか, だれか]
+            grammar:
+              - pattern: "週末は何をしますか。"
+              - pattern: "どこかへ行きましたか。"
+              - pattern: "いいえ、どこへも行きませんでした。"
+            activities:
+              - { type: learn, count: 3 }
+              - { type: multiple_choice, count: 2 }
+              - { type: word_select, count: 2 }
+              - { type: dialogue }
+              - { type: speak }
+
+    checkpoint:
+      title: N5 Checkpoint
+      required_score: 80
+      activities:
+        - { type: word_select, count: 3 }
+        - { type: fill_blank, count: 3 }
+        - { type: listen_select, count: 3 }
+        - { type: translate, count: 3 }
+        - { type: dialogue }

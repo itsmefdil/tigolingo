@@ -3,6 +3,7 @@
 // Pure: prompts, schemas and the talk id. The calls live in lessons.ts, the screen in Talk.tsx.
 import { z } from "zod";
 import { langEn } from "./activities.ts";
+import { levelText, type Course } from "./course.ts";
 import type { CharacterId } from "./characters.ts";
 
 export type Formality = "casual" | "neutral" | "formal";
@@ -15,7 +16,7 @@ export const DEBRIEF_PHRASES_MAX = 5;
 export const REHEARSE_LONG = 20;
 
 // Base in lessons.ts fits this; kept structural so the module stays testable without a course.
-type Ctx = { course: { name: string }; level: string; native: string };
+type Ctx = { course: Pick<Course, "name"> & Partial<Pick<Course, "levels" | "level_system">>; level: string; native: string };
 
 const aboutOf = (b: RehearsalBrief) => b.about?.trim() || "something you need to sort out";
 
@@ -29,7 +30,7 @@ export function rehearsalSystem(c: Ctx, brief: RehearsalBrief) {
     "You may be brisk or unhelpful — real people are — but you are never a test: no trick questions, no deliberate obscurity, nothing set up to catch the learner out.",
     `Keep the conversation going in ${target} by being the person you are: ask what you would actually ask, react as you would actually react, and end your reply the way a real person would.`,
     `Speak ${FORMALITY_WORD[brief.formality]} — the register is this conversation's, and nothing about it is graded.`,
-    `\`reply\`: ${target} only, 1–3 short sentences a CEFR ${c.level} learner can follow, even when the learner writes in another language. \`translation\`: the reply in ${langEn(c.native)}.`,
+    `\`reply\`: ${target} only, 1–3 short sentences a ${levelText(c.course, c.level)} learner can follow, even when the learner writes in another language. \`translation\`: the reply in ${langEn(c.native)}.`,
     "Respond only with JSON matching the schema.",
   ].join("\n");
 }
@@ -44,7 +45,7 @@ export const looseDebrief = z.object({ stuck: z.array(stuckSchema).catch([]), ph
 export type Debrief = z.infer<typeof debriefSchema>;
 
 export const debriefSystem = (c: Ctx) =>
-  `You are a ${c.course.name} coach in a language-learning app. The learner is a native ${langEn(c.native)} speaker at CEFR level ${c.level}.\nRespond only with JSON matching the schema.`;
+  `You are a ${c.course.name} coach in a language-learning app. The learner is a native ${langEn(c.native)} speaker at level ${levelText(c.course, c.level)}.\nRespond only with JSON matching the schema.`;
 
 /** Out of role: the learner's turns are numbered so `stuck[].turn` can point at one. */
 export function debriefPrompt(c: Ctx, brief: RehearsalBrief, learnerTurns: string[]) {

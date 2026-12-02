@@ -7,7 +7,7 @@ import { useApp } from "../store";
 import * as db from "../db";
 import { today } from "../progress";
 import { JOURNAL_MAX, NOTE_MAX, cleanEntry, snippet } from "../notes";
-import { levelsOf, unitRef, type Cefr, type CourseLevel } from "../course";
+import { levelLabel, levelsOf, unitRef, type Cefr, type CourseLevel } from "../course";
 import { checkWriting } from "../lessons";
 import type { Feedback } from "../writing";
 import { useLangName } from "./Profiles";
@@ -184,7 +184,7 @@ function UnitNoteSheet({ level, unitId, title }: { level: Cefr; unitId: string; 
   return (
     <form className="od-stack sheet-wide" style={gap("var(--s-4)")} onSubmit={(e) => { e.preventDefault(); save(); }}>
       <h3>{title}</h3>
-      <span className="muted small">{t("notes.unitLabel", { level })}</span>
+      <span className="muted small">{t("notes.unitLabel", { level: levelLabel(course, level) })}</span>
       <textarea className="input" rows={6} maxLength={NOTE_MAX} value={text} autoFocus lang={course?.iso}
         aria-label={t("notes.noteLabel", { unit: title })} placeholder={t("notes.notePlaceholder")}
         onChange={(e) => setText(e.target.value)} />

@@ -13,6 +13,7 @@ import { dueToday } from "./srs";
 import { prewarm, speak, SPEED } from "./tts";
 import { Words } from "./Words";
 import { SpeakButton } from "./SpeakButton";
+import { levelLabel } from "./course";
 import { LEGEND_PASS, UNIT_TEST_PASS, unitTestOf, appeal, examLevel, explain, grammarDrill, judge, legendStep, loadConjugation, loadLesson, prefetchNext, stepContext, type Base } from "./lessons";
 import { recordSession, tally, today, xpMult, type Graded } from "./progress";
 import { acceptAppeal } from "./appeal";
@@ -353,7 +354,7 @@ export function Lesson({ id }: { id: string }) {
         <Icon name={result.passed === false ? "refresh" : "trophy"} />
       </div>
       <h2 style={{ fontSize: "var(--fs-24)", fontWeight: 900 }}>
-        {result.passed === undefined ? t("lesson.done") : result.passed ? (legend ? t("lesson.legendPassed") : unitTest ? t("lesson.unitPassed") : t("lesson.examPassed", { level: exam })) : t("lesson.examFailed")}
+        {result.passed === undefined ? t("lesson.done") : result.passed ? (legend ? t("lesson.legendPassed") : unitTest ? t("lesson.unitPassed") : t("lesson.examPassed", { level: levelLabel(course, exam!) })) : t("lesson.examFailed")}
       </h2>
       {result.passed === false && <p className="muted">{t("lesson.examNeed", { score: result.required })}</p>}
       <div className="result-stats">

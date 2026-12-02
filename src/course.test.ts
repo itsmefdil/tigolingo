@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { parseCourse, buildPath, guideId, levelRange, parseGuideId, parseStoryId, storyId } from "./course.ts";
+import { parseCourse, buildPath, guideId, levelLabel, levelRange, levelText, type Cefr, parseGuideId, parseStoryId, storyId } from "./course.ts";
 
 const en = readFileSync(new URL("../courses/en.yml", import.meta.url), "utf8");
 
@@ -61,12 +61,13 @@ test("broken YAML fails with file, path and reason", () => {
 
 // Smaller courses: every level has the same shape as en.yml's A1, so the path, chests and checkpoint work unchanged.
 // Add a level here when a course grows (#4–#6: fr, de, tr A2).
-const LEVELS: Record<string, string[]> = { es: ["A1", "A2", "B1", "B2", "C1", "C2"], fr: ["A1", "A2", "B1", "B2", "C1", "C2"], de: ["A1", "A2", "B1", "B2", "C1", "C2"], tr: ["A1", "A2", "B1", "B2", "C1", "C2"], hu: ["A1", "A2", "B1", "B2", "C1", "C2"], ro: ["A1"], nl: ["A1", "A2", "B1", "B2", "C1"], it: ["A1"], pt: ["A1"] };
+const LEVELS: Record<string, string[]> = { es: ["A1", "A2", "B1", "B2", "C1", "C2"], fr: ["A1", "A2", "B1", "B2", "C1", "C2"], de: ["A1", "A2", "B1", "B2", "C1", "C2"], tr: ["A1", "A2", "B1", "B2", "C1", "C2"], hu: ["A1", "A2", "B1", "B2", "C1", "C2"], ro: ["A1"], nl: ["A1", "A2", "B1", "B2", "C1"], it: ["A1"], pt: ["A1"], ja: ["A1"] };
 for (const [iso, levels] of Object.entries(LEVELS)) test(`courses/${iso}.yml has ${levels.join(", ")}: 10 units × 4 steps and a checkpoint each`, () => {
   const c = parseCourse(readFileSync(new URL(`../courses/${iso}.yml`, import.meta.url), "utf8"), `${iso}.yml`);
   assert.equal(c.iso, iso);
   assert.deepEqual(Object.keys(c.levels), levels);
-  assert.equal(levelRange(c), levels.length > 1 ? `${levels[0]}–${levels.at(-1)}` : levels[0]);
+  const shown = levels.map((lv) => levelLabel(c, lv as Cefr));
+  assert.equal(levelRange(c), shown.length > 1 ? `${shown[0]}–${shown.at(-1)}` : shown[0]);
   for (const lv of levels) {
     const level = c.levels[lv as keyof typeof c.levels]!;
     assert.deepEqual(level.units.map((u) => u.steps.length), Array(10).fill(4), lv);
@@ -108,4 +109,15 @@ test("guidebook cache keys carry the level, since unit ids repeat across levels 
   assert.deepEqual(parseGuideId(guideId("C1", "society-and-environment")), { level: "C1", unit: "society-and-environment" });
   assert.equal(parseGuideId("guide:greetings"), null); // pre-1.14 key: no level, so it is ignored and regenerated
   assert.equal(parseGuideId("guide:Z9:greetings"), null);
+});
+
+test("a labelled level shows its label and names its scale in prompts; others keep the CEFR code", () => {
+  const ja = parseCourse(readFileSync(new URL("../courses/ja.yml", import.meta.url), "utf8"), "ja.yml");
+  assert.equal(levelLabel(ja, "A1"), "N5");
+  assert.equal(levelText(ja, "A1"), "JLPT N5 (about CEFR A1)");
+  assert.equal(levelText(ja, "A2"), "CEFR A2");
+  assert.equal(levelRange(ja), "N5");
+  const c = parseCourse(en, "en.yml");
+  assert.equal(levelLabel(c, "B1"), "B1");
+  assert.equal(levelText(c, "B1"), "CEFR B1");
 });

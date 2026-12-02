@@ -28,7 +28,7 @@ import { Face } from "../face/Face";
 import { MemoryCard } from "./Memory";
 import { CoachCard } from "./Coach";
 import { achievements, nearest, roman, type Achievement } from "../achievements";
-import { levelsOf, parseStoryId, parseUnitRef, storyId, type Cefr } from "../course";
+import { levelLabel, levelsOf, parseStoryId, parseUnitRef, storyId, type Cefr } from "../course";
 import { BOOKMARKS_CHANGED, BookmarkButton } from "../BookmarkButton";
 import { GuideSheet, jumpTo } from "./Learn";
 import { TutorsSheet } from "./Tutors";
@@ -560,7 +560,7 @@ export function Stories() {
             <div className="card row-item" key={u.id}>
               <button className="od-row od-fill" style={{ "--od-gap": "var(--s-4)", textAlign: "left" } as React.CSSProperties} onClick={() => open ? start(id) : toast(t("stories.lockedToast", { unit: ui }))}>
                 <span style={iconBox(open ? "var(--sky)" : "var(--surface)", open ? "var(--blue)" : "var(--text-faint)")}><Icon name={read ? "check" : open ? "story" : "lock"} /></span>
-                <span className="od-field od-fill"><b>{u.title}</b><span className="muted small">{t("learn.kicker", { level: lv, unit: ui + 1 })}{u.description ? ` · ${u.description}` : ""}</span></span>
+                <span className="od-field od-fill"><b>{u.title}</b><span className="muted small">{t("learn.kicker", { level: levelLabel(course, lv!), unit: ui + 1 })}{u.description ? ` · ${u.description}` : ""}</span></span>
                 {open && <span className="btn btn-ghost pe-none">{t(read ? "stories.again" : "stories.read")}</span>}
               </button>
               {open && <BookmarkButton kind="story" target={id} title={u.title} />}

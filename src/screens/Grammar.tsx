@@ -6,7 +6,7 @@ import { useApp } from "../store";
 import { useStartLesson } from "../Lesson";
 import { loadGuide, type Guide } from "../lessons";
 import { cachedGuides } from "../db";
-import { CEFR } from "../course";
+import { CEFR, levelLabel } from "../course";
 import { SpeakButton } from "../SpeakButton";
 import { filterGrammar, grammarIndex, type GrammarEntry } from "../grammar";
 
@@ -76,7 +76,7 @@ function GrammarSheet({ entry }: { entry: GrammarEntry }) {
   };
   return <div className="guide">
     <h3 lang={lang}>{entry.pattern}</h3>
-    <p className="muted small">{t("grammar.from", { level: first.level, unit: first.title })}</p>
+    <p className="muted small">{t("grammar.from", { level: levelLabel(course, first.level), unit: first.title })}</p>
     {g ? (
       <div className="card" style={{ marginBottom: "var(--s-4)" }}>
         <p className="small" style={{ margin: "0 0 var(--s-3)" }}>{g.explanation}</p>
