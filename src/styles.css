@@ -95,10 +95,11 @@ html[data-theme="dark"][data-contrast="high"]{
   --gold:#ffcc4d; --gold-dark:#d9a01f; --on-accent:#000;
 }
 html[data-contrast="high"] .unit-head::after{display:none} /* decorative wave; also lets axe measure the text */
-html[data-contrast="high"] .unit.later .unit-head,html[data-contrast="high"] .unit-head .uh-kicker{opacity:1;filter:none} /* faded text fails contrast; the dimmed path still marks later units */
+html[data-contrast="high"] .unit.later .unit-head,html[data-contrast="high"] .unit-head .uh-kicker{opacity:1;filter:none}
+html[data-contrast="high"] .unit.later .unit-head{background:var(--green);box-shadow:0 var(--edge-2) 0 var(--green-dark)} /* faded text fails contrast; the dimmed path still marks later units */
 /* An opacity group cannot be rescued for the text inside it: dim the pebbles and the connector instead of the labels. */
 html[data-contrast="high"] .unit.later .path{opacity:1;filter:none}
-html[data-contrast="high"] .unit.later .path .node-btn,html[data-contrast="high"] .unit.later .path .path-lines{opacity:.5;filter:saturate(.35)}
+html[data-contrast="high"] .unit.later .path .node-btn,html[data-contrast="high"] .unit.later .path .path-lines{opacity:.5}
 html[data-theme="dark"][data-contrast="high"] .btn-gold{--coin:#000;--coin-edge:rgba(255,255,255,.35)}
 html[data-theme="dark"] .start-tag{color:var(--green-bright)}
 html[data-theme="dark"] .word-chip{box-shadow:0 var(--edge-1) 0 var(--border)}
@@ -222,9 +223,11 @@ html[data-theme="dark"] .biome-scene .sky{fill:transparent}
 .unit-head h2{font-size:var(--fs-24);font-weight:900}
 .unit-head .unit-sub,.search-results .unit-sub{font-size:var(--fs-13);font-weight:700;line-height:1.3;margin-top:var(--s-1)}
 /* Units not reached yet: faded, so the way ahead reads as "later". */
-.unit.later .path{opacity:.5;filter:saturate(.35)}
+/* No CSS filter here: a filter on every locked unit made WebKitGTK repaint each one off-screen while scrolling, and the
+   locked pebbles are grey already. The head gets the same desaturation (×.35 chroma) as a plain colour instead. */
+.unit.later .path{opacity:.5}
 /* Head stays opaque: it pins over the path, a see-through head lets node labels bleed through. */
-.unit.later .unit-head{filter:saturate(.35)}
+.unit.later .unit-head{background:oklch(from var(--green) l calc(c * .35) h);box-shadow:0 var(--edge-2) 0 oklch(from var(--green-dark) l calc(c * .35) h)}
 .unit-skip{position:relative;z-index:1;display:inline-flex;align-items:center;gap:var(--s-3);margin-top:var(--s-3);padding:var(--s-3) var(--s-4);border-radius:var(--r-pill);background:rgb(0 0 0 / .18);color:inherit;font:inherit;font-size:var(--fs-13);font-weight:800}
 .unit-skip:hover{background:rgb(0 0 0 / .28)}
 .unit-skip svg{width:16px;height:16px}
