@@ -1,28 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
-  <!-- Sprigo app icon: a friendly tutor in a speech bubble, answered by a second language bubble,
-       with a small sprig growing from the tutor's head. macOS grid: 824px body on a 1024 canvas.
+  <!-- Tigolingo app icon: a friendly white tiger cub ("Tigo") in a speech bubble, answered by a second language bubble.
+       macOS grid: 824px body on a 1024 canvas.
        Regenerate PNG/ICNS/ICO with `pnpm tauri icon src-tauri/icons/icon.svg`.
 
        Colours are the light-theme tokens from src/styles.css :root. SVG cannot read CSS variables,
        so the values are inlined; the token names below are written without their leading dashes.
-         body gradient  leaf #6aa84f to green #467e39
+         body gradient  gold #e0a526 to orange #cf7a4c
          answer bubble  blue #3d7a99 to blue-dark #2d627d
-         tutor bubble, sprig, answer dots, eye glints  card #fffdf8
-         face ink  text #2e2a24
-         cheeks  orange #cf7a4c, tinted to 50% opacity
-         bubble shadow  green-dark #3a6a2b, tinted to 35% opacity
+         tutor bubble, answer dots, eye glints  card #fffdf8
+         inner ears  orange #cf7a4c
+         face ink, stripes  text #2e2a24
+         cheeks  red #bd4a33, tinted to 35% opacity
+         bubble shadow  gold-dark #8a6110, tinted to 35% opacity
        Any other colour used here is a bug. -->
   <defs>
     <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#6aa84f"/> <!-- leaf -->
-      <stop offset="1" stop-color="#467e39"/> <!-- green -->
+      <stop offset="0" stop-color="#e0a526"/> <!-- gold -->
+      <stop offset="1" stop-color="#cf7a4c"/> <!-- orange -->
     </linearGradient>
     <linearGradient id="answer" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#3d7a99"/> <!-- blue -->
       <stop offset="1" stop-color="#2d627d"/> <!-- blue-dark -->
     </linearGradient>
     <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
-      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#3a6a2b" flood-opacity=".35"/>
+      <feDropShadow dx="0" dy="14" stdDeviation="16" flood-color="#8a6110" flood-opacity=".35"/>
     </filter>
   </defs>
 
@@ -31,30 +32,42 @@
 
   <!-- answer bubble (blue, top right) -->
   <g filter="url(#shadow)">
-    <path d="M598 214h170a74 74 0 0 1 74 74v84a74 74 0 0 1-74 74h-22l14 52-66-52h-96a74 74 0 0 1-74-74v-84a74 74 0 0 1 74-74z" fill="url(#answer)"/>
+    <path d="M664 150h130a70 70 0 0 1 70 70v66a70 70 0 0 1-70 70h-16l12 48-60-48h-66a70 70 0 0 1-70-70v-66a70 70 0 0 1 70-70z" fill="url(#answer)"/>
   </g>
-  <circle cx="627" cy="330" r="19" fill="#fffdf8"/>
-  <circle cx="683" cy="330" r="19" fill="#fffdf8"/>
-  <circle cx="739" cy="330" r="19" fill="#fffdf8"/>
+  <circle cx="676" cy="253" r="17" fill="#fffdf8"/>
+  <circle cx="729" cy="253" r="17" fill="#fffdf8"/>
+  <circle cx="782" cy="253" r="17" fill="#fffdf8"/>
 
-  <!-- sprig on the tutor's head; same cream as the bubble so the two read as one silhouette -->
-  <g fill="#fffdf8">
-    <path d="M348 424q-4-42-18-70" stroke="#fffdf8" stroke-width="34" stroke-linecap="round" fill="none"/>
-    <ellipse cx="288" cy="300" rx="62" ry="33" transform="rotate(-38 288 300)"/>
-    <ellipse cx="382" cy="292" rx="46" ry="26" transform="rotate(24 382 292)"/>
+  <!-- tutor bubble (cream) with the tiger's round ears on top: one silhouette -->
+  <g filter="url(#shadow)" fill="#fffdf8">
+    <circle cx="282" cy="392" r="76"/>
+    <circle cx="614" cy="392" r="76"/>
+    <path d="M298 380h300a118 118 0 0 1 118 118v168a118 118 0 0 1-118 118h-186l-118 86 26-92a118 118 0 0 1-140-116v-164a118 118 0 0 1 118-118z"/>
   </g>
+  <!-- inner ears -->
+  <circle cx="282" cy="392" r="40" fill="#cf7a4c"/>
+  <circle cx="614" cy="392" r="40" fill="#cf7a4c"/>
 
-  <!-- tutor bubble (cream) -->
-  <g filter="url(#shadow)">
-    <path d="M298 360h300a118 118 0 0 1 118 118v168a118 118 0 0 1-118 118h-186l-118 86 26-92a118 118 0 0 1-140-116v-164a118 118 0 0 1 118-118z" fill="#fffdf8"/>
+  <!-- tiger stripes: forehead and cheeks -->
+  <g fill="#2e2a24">
+    <path d="M428 392h40l-6 74q-14 16-28 0z"/>
+    <path d="M370 400l34-8 6 56q-16 12-28-2z"/>
+    <path d="M526 400l-34-8-6 56q16 12 28-2z"/>
+  </g>
+  <g fill="none" stroke="#2e2a24" stroke-width="20" stroke-linecap="round">
+    <path d="M182 548q40 2 66 18"/>
+    <path d="M186 612q34 0 58 10"/>
+    <path d="M714 548q-40 2-66 18"/>
+    <path d="M710 612q-34 0-58 10"/>
   </g>
 
   <!-- face -->
-  <ellipse cx="378" cy="532" rx="36" ry="46" fill="#2e2a24"/>
-  <ellipse cx="530" cy="532" rx="36" ry="46" fill="#2e2a24"/>
-  <circle cx="390" cy="516" r="12" fill="#fffdf8"/>
-  <circle cx="542" cy="516" r="12" fill="#fffdf8"/>
-  <path d="M398 626q56 50 112 0" fill="none" stroke="#2e2a24" stroke-width="26" stroke-linecap="round"/>
-  <ellipse cx="318" cy="610" rx="30" ry="18" fill="#cf7a4c" opacity=".5"/>
-  <ellipse cx="590" cy="610" rx="30" ry="18" fill="#cf7a4c" opacity=".5"/>
+  <ellipse cx="370" cy="548" rx="34" ry="44" fill="#2e2a24"/>
+  <ellipse cx="526" cy="548" rx="34" ry="44" fill="#2e2a24"/>
+  <circle cx="382" cy="532" r="12" fill="#fffdf8"/>
+  <circle cx="538" cy="532" r="12" fill="#fffdf8"/>
+  <path d="M424 612h48q8 0 3 8l-20 22q-7 6-14 0l-20-22q-5-8 3-8z" fill="#2e2a24"/>
+  <path d="M448 642v14M448 656q-22 26-50 8M448 656q22 26 50 8" fill="none" stroke="#2e2a24" stroke-width="18" stroke-linecap="round"/>
+  <ellipse cx="300" cy="632" rx="32" ry="18" fill="#bd4a33" opacity=".35"/>
+  <ellipse cx="596" cy="632" rx="32" ry="18" fill="#bd4a33" opacity=".35"/>
 </svg>

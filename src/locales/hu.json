@@ -4,7 +4,7 @@
   },
   "error": {
     "title": "Valami hiba történt",
-    "desc": "A Sprigo váratlan hibába futott a képernyő rajzolása közben. Az adataid biztonságban vannak. Töltsd újra az oldalt a folytatáshoz; ha újra előfordul, másold ki az alábbi részleteket, és küldd el a fejlesztőnek.",
+    "desc": "A Tigolingo váratlan hibába futott a képernyő rajzolása közben. Az adataid biztonságban vannak. Töltsd újra az oldalt a folytatáshoz; ha újra előfordul, másold ki az alábbi részleteket, és küldd el a fejlesztőnek.",
     "reload": "Újratöltés",
     "details": "Technikai részletek",
     "copy": "Részletek másolása",
@@ -13,8 +13,8 @@
   },
   "boot": {
     "newerTitle": "Ezek az adatok egy újabb verzióból származnak",
-    "newerDesc": "Az adataidat a Sprigo egy újabb verziója mentette. Frissítsd az alkalmazást a megnyitásukhoz. Ez a verzió nem módosítja őket.",
-    "failedTitle": "A Sprigo nem tudta megnyitni az adataidat",
+    "newerDesc": "Az adataidat a Tigolingo egy újabb verziója mentette. Frissítsd az alkalmazást a megnyitásukhoz. Ez a verzió nem módosítja őket.",
+    "failedTitle": "A Tigolingo nem tudta megnyitni az adataidat",
     "failedDesc": "Hiba történt az adatbázis megnyitása közben. Részletek:",
     "unreachableTitle": "Az adatmappa nem érhető el",
     "unreachableDesc": "Csatlakoztasd a meghajtót, vagy ellenőrizd, hogy a mappa elérhető-e, majd próbáld újra.",
@@ -24,7 +24,7 @@
     "takeOver": "Átveszem",
     "useDefault": "Alapértelmezett mappa használata",
     "onPhoneTitle": "Folytatás a telefonodon",
-    "onPhoneDesc": "A Sprigo meg van nyitva a telefonodon, ezért ez az ablak vár, hogy a haladásod biztonságban legyen. Bármikor visszatérhetsz ide.",
+    "onPhoneDesc": "A Tigolingo meg van nyitva a telefonodon, ezért ez az ablak vár, hogy a haladásod biztonságban legyen. Bármikor visszatérhetsz ide.",
     "onDesktopTitle": "Folytatás a számítógépeden",
     "onDesktopDesc": "A Sprigót most a számítógépeden használod, ezért ez a képernyő vár, hogy a haladásod biztonságban legyen.",
     "continueHere": "Folytatás itt"
@@ -371,9 +371,9 @@
     "achDone": "Megszerezve"
   },
   "memory": {
-    "title": "A Sprigo ismer téged",
-    "empty": "Még semmi. Ahogy egy tanárral beszélgetsz, vagy saját témáról csevegsz, itt jelenik meg, amit a Sprigo megtud rólad.",
-    "emptyOff": "A memória ki van kapcsolva: a Sprigo semmit sem ment el rólad, és nem is használ fel semmit. Bekapcsolhatod itt: Beállítások > Adatvédelem és adatok.",
+    "title": "A Tigolingo ismer téged",
+    "empty": "Még semmi. Ahogy egy tanárral beszélgetsz, vagy saját témáról csevegsz, itt jelenik meg, amit a Tigolingo megtud rólad.",
+    "emptyOff": "A memória ki van kapcsolva: a Tigolingo semmit sem ment el rólad, és nem is használ fel semmit. Bekapcsolhatod itt: Beállítások > Adatvédelem és adatok.",
     "hint": "Koppints egy sorra a javításhoz, vagy töröld, amit nem kell megőrizni.",
     "kinds": {
       "interest": "Érdeklődés",
@@ -386,12 +386,12 @@
     "forget": "Törlés: {{text}}",
     "forgetOne": "Törlés",
     "forgetAll": "Minden törlése",
-    "forgetAllSure": "Elfelejtsen a Sprigo mindent, amit tud rólad?",
+    "forgetAllSure": "Elfelejtsen a Tigolingo mindent, amit tud rólad?",
     "cancel": "Mégse",
-    "saved_one": "A Sprigo {{count}} új dolgot jegyez meg rólad (Profil)",
-    "saved_other": "A Sprigo {{count}} új dolgot jegyez meg rólad (Profil)",
-    "count_one": "A Sprigo {{count}} dolgot tud rólad",
-    "count_other": "A Sprigo {{count}} dolgot tud rólad",
+    "saved_one": "A Tigolingo {{count}} új dolgot jegyez meg rólad (Profil)",
+    "saved_other": "A Tigolingo {{count}} új dolgot jegyez meg rólad (Profil)",
+    "count_one": "A Tigolingo {{count}} dolgot tud rólad",
+    "count_other": "A Tigolingo {{count}} dolgot tud rólad",
     "none": "Még semmi"
   },
   "coach": {
@@ -522,7 +522,7 @@
     "phrasesTitle": "Kifejezések, amelyek segítettek volna",
     "phraseSaved": "Hozzáadva a szavaidhoz",
     "rehearse": "Valódi beszélgetés gyakorlása",
-    "rehearseDesc": "Mondd el, kivel és miről kell beszélned. A Sprigo eljátssza ezt a szerepet – javítás nélkül –, utána rövid értékelést kapsz.",
+    "rehearseDesc": "Mondd el, kivel és miről kell beszélned. A Tigolingo eljátssza ezt a szerepet – javítás nélkül –, utána rövid értékelést kapsz.",
     "briefWho": "Ki lesz a beszélgetőtársad?",
     "briefWhoPlaceholder": "pl. a főbérlőm",
     "briefAbout": "Miről?",
@@ -573,7 +573,7 @@
     "bargeIn": "A tanár félbeszakítása",
     "bargeInDesc": "Élő órán beleszólhatsz a tanár szavába, hogy félbeszakítsd. Kapcsold ki, ha a tanár magától elhallgat, mert a mikrofon hallja a hangszórókat.",
     "memory": "Emlékezz rám",
-    "memoryDesc": "A Sprigo megjegyzi a hosszabb távon is fontos dolgokat, amelyeket a tanárodnak mondasz (érdeklődés, tervek, ami nehéz neked), és felhasználja őket a leckékben. Semmi sem hagyja el ezt az eszközt, hacsak nem felhőbeli MI-szolgáltatót használsz.",
+    "memoryDesc": "A Tigolingo megjegyzi a hosszabb távon is fontos dolgokat, amelyeket a tanárodnak mondasz (érdeklődés, tervek, ami nehéz neked), és felhasználja őket a leckékben. Semmi sem hagyja el ezt az eszközt, hacsak nem felhőbeli MI-szolgáltatót használsz.",
     "speech": "Hangelemzés",
     "speechDesc": "Méri az időzítést és a tempót, miközben a tanárral beszélsz (milyen gyorsan válaszolsz, a szüneteket, a mondatok hosszát), hogy ehhez igazítsa az órát, és megmutassa a fejlődésedet. Hangfelvétel nem készül.",
     "phone": "Használat telefonon",
@@ -584,7 +584,7 @@
     "phoneShowQr": "Kód megjelenítése",
     "phoneHow1": "Telepítsd a Tailscale-t erre a számítógépre és a telefonodra, és jelentkezz be ugyanazzal a fiókkal.",
     "phoneHow2": "Kapcsold be ezt, és olvasd be a kódot a telefonod kamerájával.",
-    "phoneHow3": "iPhone-on kapcsold ki a néma módot, hogy halld a tanárt. A Sprigo egyszerre csak egy eszközön fut.",
+    "phoneHow3": "iPhone-on kapcsold ki a néma módot, hogy halld a tanárt. A Tigolingo egyszerre csak egy eszközön fut.",
     "phoneGetTailscale": "Tailscale letöltése",
     "phoneOk": "OK",
     "phoneScan": "Olvasd be a telefonoddal",
@@ -593,7 +593,7 @@
     "phoneApproveDesc": "A tailneted még nem engedélyezte a megosztást. Engedélyezd a megnyíló oldalon, majd kapcsold be ezt újra.",
     "phoneApproveOpen": "Tailscale megnyitása",
     "reminder": "Emlékeztetők",
-    "reminderDesc": "A Sprigo naponta néhányszor emlékeztet, és elcsendesedik, ha már gyakoroltál. Bekapcsolva a háttérben fut.",
+    "reminderDesc": "A Tigolingo naponta néhányszor emlékeztet, és elcsendesedik, ha már gyakoroltál. Bekapcsolva a háttérben fut.",
     "reduceMotion": "Kevesebb mozgás",
     "reduceMotionDesc": "Minimális animációk",
     "textSize": "Betűméret",
@@ -831,7 +831,7 @@
     "geminiGood": "A Google gyors felhőmodelljei; API-kulcs kell hozzájuk.",
     "geminiInfo": "A Gemini-modellek írják a leckéidet és a beszélgetéseidet. A kérések a Google-hoz kerülnek; a korlátok és az árak a kulcsodtól függnek.",
     "openrouterGood": "Sok fejlesztő több száz modellje egyetlen API-kulccsal.",
-    "openrouterInfo": "Az OpenRouterhez kapcsolódik, amely minden kérést a választott modellhez irányít (OpenAI, Anthropic, Google, nyílt modellek…). A kérések az OpenRouterhez és a modell szolgáltatójához kerülnek; a díjat az OpenRouter-kulcsod alapján, a használat szerint számolják. A Sprigo, ahol tudja, kikapcsolja a modell gondolkodását, hogy a leckék gyorsak maradjanak.",
+    "openrouterInfo": "Az OpenRouterhez kapcsolódik, amely minden kérést a választott modellhez irányít (OpenAI, Anthropic, Google, nyílt modellek…). A kérések az OpenRouterhez és a modell szolgáltatójához kerülnek; a díjat az OpenRouter-kulcsod alapján, a használat szerint számolják. A Tigolingo, ahol tudja, kikapcsolja a modell gondolkodását, hogy a leckék gyorsak maradjanak.",
     "openrouterSignIn": "Bejelentkezés OpenRouterrel",
     "openrouterSigningIn": "Várunk a böngésződre…",
     "openrouterSignInHint": "Megnyitja az openrouter.ai oldalt a böngésződben. Nem kell kulcsot másolnod; a kulcstartódba menti.",
@@ -840,7 +840,7 @@
     "openrouterFailed": "Az OpenRouter-bejelentkezés nem sikerült",
     "configure": "{{name}} beállításai",
     "backup": "Tartalék",
-    "backupDesc": "A fő szolgáltatód írja a leckéidet. Válassz egy másodikat tartaléknak: ha a fő nem válaszol, a Sprigo ahhoz fordul.",
+    "backupDesc": "A fő szolgáltatód írja a leckéidet. Válassz egy másodikat tartaléknak: ha a fő nem válaszol, a Tigolingo ahhoz fordul.",
     "saveBackup": "Használat tartalékként",
     "removeBackup": "Tartalék eltávolítása",
     "backupSaved": "Tartalék szolgáltató mentve",
@@ -862,16 +862,17 @@
   },
   "update": {
     "section": "Frissítések",
-    "version": "Sprigo {{version}}",
+    "version": "Tigolingo {{version}}",
     "desc": "Az új verziók a GitHubról töltődnek le, és újraindítás után települnek",
     "check": "Ellenőrzés",
     "none": "A legújabb verziót használod",
-    "title": "Elérhető a Sprigo {{version}}",
+    "title": "Elérhető a Tigolingo {{version}}",
     "install": "Frissítés és újraindítás",
     "later": "Később",
     "downloading": "Letöltés… {{pct}}%",
-    "madeBy": "Készítette: Mehmet Özer Özdaş ·",
-    "whatsNew": "Újdonságok – Sprigo {{version}}",
+    "basedOn": "Alapja",
+    "maintainedBy": "Karbantartja",
+    "whatsNew": "Újdonságok – Tigolingo {{version}}",
     "gotIt": "Értem"
   },
   "voice": {
@@ -919,7 +920,7 @@
     "whisperMissing": "A Whisper-modell nincs benne ebben a verzióban (csak az asztali alkalmazásban működik).",
     "micBlocked": "Nem sikerült használni a mikrofont: {{error}}",
     "fellBackTitle": "Átváltva a rendszerhangra",
-    "fellBack": "A választott hang itt nem tudott megszólalni, ezért a Sprigo a rendszerhangra váltott. A Beállításokban választhatsz másik hangot.",
+    "fellBack": "A választott hang itt nem tudott megszólalni, ezért a Tigolingo a rendszerhangra váltott. A Beállításokban választhatsz másik hangot.",
     "fellBackAction": "Beállítások",
     "using": "Most ez a hang szól: {{name}}",
     "notForLang": "Nem érhető el ezen a nyelven: {{lang}}",
@@ -959,7 +960,7 @@
     "export": "Exportálás",
     "import": "Importálás",
     "reveal": "Megjelenítés a Finderben",
-    "existsTitle": "Ebben a mappában már vannak Sprigo-adatok",
+    "existsTitle": "Ebben a mappában már vannak Tigolingo-adatok",
     "useThere": "Az ottani adatok használata",
     "copyThere": "Az itteni adatok átmásolása oda",
     "copyNote": "Ha másolsz, az ott lévő adatok a biztonsági mentések mappájába kerülnek.",
@@ -968,9 +969,9 @@
     "importConfirm": "Csere és újraindítás",
     "exported": "Adatok exportálva",
     "lockedThere": "Az a mappa meg van nyitva itt: {{device}}",
-    "notDb": "Ez a fájl nem Sprigo-adatbázis",
+    "notDb": "Ez a fájl nem Tigolingo-adatbázis",
     "failed": "Ez nem sikerült: {{error}}",
-    "fileType": "Sprigo-adatok"
+    "fileType": "Tigolingo-adatok"
   },
   "nudges": {
     "general": [
@@ -983,7 +984,7 @@
         "b": "Rövid lecke, nagy különbség. Gyerünk!"
       },
       {
-        "t": "A Sprigo hiányol téged",
+        "t": "A Tigolingo hiányol téged",
         "b": "{{lang}} szavaid kicsit magányosak. Benézel?"
       },
       {
@@ -1149,7 +1150,7 @@
     "fruit": "Termés",
     "fruitDesc": "Minden teljesített ellenőrzőpont után terem egy gyümölcs.",
     "toShop": "Bolt",
-    "noteLoading": "A Sprigo üzenetet ír neked…"
+    "noteLoading": "A Tigolingo üzenetet ír neked…"
   },
   "lookup": {
     "loading": "Keresés…",
@@ -1191,7 +1192,7 @@
     "open": "Súgó",
     "more": "Bővebben a wikin",
     "stuck": "Még mindig elakadtál?",
-    "qa": "Kérdezz a Q&A fórumon",
+    "issue": "Hibajegy nyitása",
     "wiki": "Wiki",
     "topics": {
       "ai": {
@@ -1200,19 +1201,19 @@
       },
       "aiConnect": {
         "q": "„Nem található helyi modell” vagy „Nem sikerült kapcsolódni”",
-        "a": "Ollama: indítsd el az Ollama alkalmazást. A Sprigo itt keresi: http://localhost:11434. Ha nincs modellje, hagyd, hogy a Sprigo letöltse a javasoltat, vagy futtasd: ollama pull qwen3.5:4b\nLM Studio: indítsd el a helyi szerverét, és tölts be egy modellt.\nFelhő: ellenőrizd az API-kulcsot és a fiókod egyenlegét.\nVPN vagy tűzfal is blokkolhatja a localhostot."
+        "a": "Ollama: indítsd el az Ollama alkalmazást. A Tigolingo itt keresi: http://localhost:11434. Ha nincs modellje, hagyd, hogy a Tigolingo letöltse a javasoltat, vagy futtasd: ollama pull qwen3.5:4b\nLM Studio: indítsd el a helyi szerverét, és tölts be egy modellt.\nFelhő: ellenőrizd az API-kulcsot és a fiókod egyenlegét.\nVPN vagy tűzfal is blokkolhatja a localhostot."
       },
       "weak": {
         "q": "Miért gyengék vagy hibásak néha a leckék?",
         "a": "Általában túl kicsi a modell, vagy egyszerűen gyenge. A beállításokban látod, hogyan teljesített minden tesztelt modell; válassz egy mérten jónak jelöltet. Ha egy feladat hibás, fellebbezd meg a leckében.\nA leckék egyszer készülnek el, és elmentődnek, így egy lassú modell főleg egy lépés első megnyitását lassítja."
       },
       "mic": {
-        "q": "A Sprigo nem hall engem",
-        "a": "Engedélyezd a mikrofont, majd indítsd újra a Sprigót:\nmacOS: Rendszerbeállítások → Adatvédelem és biztonság → Mikrofon → Sprigo\nWindows: Gépház → Adatvédelem és biztonság → Mikrofon → asztali alkalmazások engedélyezése\nLinux: válaszd ki a bemeneti eszközt a hangbeállításokban.\nEllenőrizd azt is, hogy a Beállítások → Egyéni beállítások → Beszédgyakorlatok be van-e kapcsolva, és próbáld ki a mikrofont a Beszédfelismerés alatti Kipróbálás gombbal."
+        "q": "A Tigolingo nem hall engem",
+        "a": "Engedélyezd a mikrofont, majd indítsd újra a Sprigót:\nmacOS: Rendszerbeállítások → Adatvédelem és biztonság → Mikrofon → Tigolingo\nWindows: Gépház → Adatvédelem és biztonság → Mikrofon → asztali alkalmazások engedélyezése\nLinux: válaszd ki a bemeneti eszközt a hangbeállításokban.\nEllenőrizd azt is, hogy a Beállítások → Egyéni beállítások → Beszédgyakorlatok be van-e kapcsolva, és próbáld ki a mikrofont a Beszédfelismerés alatti Kipróbálás gombbal."
       },
       "voice": {
         "q": "Melyik hangot használjam?",
-        "a": "A Piper az alkalmazásban fut, és minden kurzusnyelven beszél. A Kokoro a legtermészetesebb helyi hang, de csak angolul beszél. A rendszerhang az operációs rendszeredre telepített hangokat használja, az ElevenLabs pedig felhőhang a saját kulcsoddal.\nHa egy hang nem tud megszólalni, a Sprigo a rendszerhangra vált.\nA tanár magától elhallgat? A mikrofon hallja a hangszóróidat: használj fejhallgatót, vagy kapcsold ki A tanár félbeszakítása beállítást."
+        "a": "A Piper az alkalmazásban fut, és minden kurzusnyelven beszél. A Kokoro a legtermészetesebb helyi hang, de csak angolul beszél. A rendszerhang az operációs rendszeredre telepített hangokat használja, az ElevenLabs pedig felhőhang a saját kulcsoddal.\nHa egy hang nem tud megszólalni, a Tigolingo a rendszerhangra vált.\nA tanár magától elhallgat? A mikrofon hallja a hangszóróidat: használj fejhallgatót, vagy kapcsold ki A tanár félbeszakítása beállítást."
       },
       "phone": {
         "q": "Használhatom a Sprigót a telefonomon?",
@@ -1220,11 +1221,11 @@
       },
       "data": {
         "q": "Hol vannak az adataim?",
-        "a": "Egy helyi adatbázisban az adatmappában, a napi biztonsági mentések pedig ennek backups almappájában:\nmacOS: ~/Library/Application Support/com.ozerozdas.sprigo\nWindows: %APPDATA%\\com.ozerozdas.sprigo\nLinux: ~/.local/share/com.ozerozdas.sprigo\nA Beállítások → Adatvédelem és adatok alatt módosíthatod a mappát (egy szinkronizált mappán két számítógép is osztozhat), exportálhatsz, vagy importálhatsz egy mentést."
+        "a": "Egy helyi adatbázisban az adatmappában, a napi biztonsági mentések pedig ennek backups almappájában:\nmacOS: ~/Library/Application Support/com.itsmefdil.tigolingo\nWindows: %APPDATA%\\com.itsmefdil.tigolingo\nLinux: ~/.local/share/com.itsmefdil.tigolingo\nA Beállítások → Adatvédelem és adatok alatt módosíthatod a mappát (egy szinkronizált mappán két számítógép is osztozhat), exportálhatsz, vagy importálhatsz egy mentést."
       },
       "offline": {
         "q": "Működik offline? Folyamatosan hallgatózik?",
-        "a": "Helyi modellel, a Whisperrel és helyi hanggal minden offline működik; csak a letöltésekhez kell internet. A Sprigo ingyenes és nyílt forráskódú, és nem kell hozzá fiók.\nA mikrofon csak a beszédgyakorlatok és az élő órák alatt van bekapcsolva, és a hangot soha nem mentjük el."
+        "a": "Helyi modellel, a Whisperrel és helyi hanggal minden offline működik; csak a letöltésekhez kell internet. A Tigolingo ingyenes és nyílt forráskódú, és nem kell hozzá fiók.\nA mikrofon csak a beszédgyakorlatok és az élő órák alatt van bekapcsolva, és a hangot soha nem mentjük el."
       }
     }
   },

@@ -29,16 +29,16 @@ static ACTIVE: Mutex<Option<Active>> = Mutex::new(None);
 static CANCELLED_EARLY: Mutex<Vec<String>> = Mutex::new(Vec::new());
 const EARLY_MAX: usize = 8; // a dead entry (its attempt already ended) must not grow this forever
 
-const DONE_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Sprigo</title>
+const DONE_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Tigolingo</title>
 <body style=\"font-family:system-ui;padding:12vh 1.5rem;text-align:center\">
-<h1>Signed in to OpenRouter</h1><p>You can close this tab and return to Sprigo.</p>";
-const DENIED_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Sprigo</title>
+<h1>Signed in to OpenRouter</h1><p>You can close this tab and return to Tigolingo.</p>";
+const DENIED_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Tigolingo</title>
 <body style=\"font-family:system-ui;padding:12vh 1.5rem;text-align:center\">
 <h1>Sign-in cancelled</h1><p>Nothing was changed. You can close this tab.</p>";
-const BAD_REQUEST_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Sprigo</title>
+const BAD_REQUEST_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Tigolingo</title>
 <body style=\"font-family:system-ui;padding:12vh 1.5rem;text-align:center\">
-<h1>Sign-in could not be completed</h1><p>Close this tab and try again from Sprigo.</p>";
-const NOT_FOUND_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Sprigo</title>
+<h1>Sign-in could not be completed</h1><p>Close this tab and try again from Tigolingo.</p>";
+const NOT_FOUND_PAGE: &str = "<!doctype html><meta charset=utf-8><title>Tigolingo</title>
 <body style=\"font-family:system-ui;padding:12vh 1.5rem;text-align:center\">
 <h1>Not found</h1>";
 
@@ -210,7 +210,7 @@ fn auth_url(callback: &str, challenge: &str, state: &str) -> Result<String, Stri
         .append_pair("code_challenge", challenge)
         .append_pair("code_challenge_method", "S256")
         .append_pair("state", state)
-        .append_pair("key_label", "Sprigo");
+        .append_pair("key_label", "Tigolingo");
     Ok(url.to_string())
 }
 

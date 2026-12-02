@@ -8,7 +8,8 @@ import { Icon } from "./icons";
 export type HelpTopic = "ai" | "aiConnect" | "weak" | "mic" | "voice" | "phone" | "data" | "offline";
 
 const WIKI = "https://github.com/ozerozdas/sprigo/wiki";
-const QA = "https://github.com/ozerozdas/sprigo/discussions/categories/q-a-help";
+// The guides are upstream's wiki (still accurate); problems go to this fork, which upstream does not support.
+const ISSUES = "https://github.com/itsmefdil/tigolingo/issues";
 const PAGE: Record<HelpTopic, string> = {
   ai: "AI-Model-Setup", aiConnect: "Troubleshooting", weak: "AI-Model-Setup", mic: "Voice-and-Microphone",
   voice: "Voice-and-Microphone", phone: "FAQ", data: "FAQ", offline: "FAQ",
@@ -46,7 +47,7 @@ export function HelpSheet({ topic }: { topic?: HelpTopic }) {
         ))}
       </div>
       <p className="small muted od-center">
-        {t("help.stuck")} <Link url={QA}>{t("help.qa")}</Link> · <Link url={WIKI}>{t("help.wiki")}</Link>
+        {t("help.stuck")} <Link url={ISSUES}>{t("help.issue")}</Link> · <Link url={WIKI}>{t("help.wiki")}</Link>
       </p>
       <div className="sheet-actions">
         <button className="btn btn-ghost btn-block" onClick={closeSheet}>{t("sheet.close")}</button>

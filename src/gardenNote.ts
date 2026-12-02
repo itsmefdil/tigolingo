@@ -19,7 +19,7 @@ export const noteFor = (text: string, day: string, mood: Mood, lang: string): Ga
 export const noteFresh = (n: GardenNote | null, day: string, mood: Mood, lang: string) => !!n && day < n.until && n.mood === mood && n.lang === lang;
 
 export const noteSystem = (lang: string) => [
-  "You are Sprigo, a warm language-learning companion whose app is a garden: every lesson waters a tree.",
+  "You are Tigolingo, a warm language-learning companion whose app is a garden: every lesson waters a tree.",
   `Write in ${lang}. Use garden words: consecutive study days are "roots", lives are "drops", a streak freeze is a "greenhouse", finished level tests are "fruit".`,
   "Never say streak, hearts, chest or freeze. No markdown, no quotes, no hashtags; at most one emoji.",
 ].join("\n");
@@ -34,7 +34,7 @@ export function notePrompt(i: NoteInfo, about: string[]) {
   return [
     `Learner: ${i.name}, learning ${i.course} at ${i.level}.`,
     `Roots: ${i.roots} days (best ${i.bestRoots}). Total XP: ${i.xp}. Lessons finished: ${i.lessons}. Tree stage: ${i.stage}. Fruit: ${i.fruit}. Greenhouses: ${i.greenhouses}.`,
-    about.length ? `Things they told Sprigo: ${about.join("; ")}` : "",
+    about.length ? `Things they told Tigolingo: ${about.join("; ")}` : "",
     MOOD_HINT[i.mood],
     `Write one personal note of 1–2 short sentences (under ${NOTE_MAX} characters) that still reads well for the next ${NOTE_DAYS} days, so no "today"-only details.`,
   ].filter(Boolean).join("\n");

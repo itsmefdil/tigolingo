@@ -150,7 +150,10 @@ function PhoneApproveSheet({ url }: { url: string }) {
 }
 
 const OLLAMA_DOWNLOAD = "https://ollama.com/download";
-const AUTHOR_URL = "https://mehmetozer.dev";
+// A fork of Sprigo (MIT), kept by its own maintainer: the credit names both.
+const UPSTREAM_URL = "https://github.com/ozerozdas/sprigo";
+const FORK_URL = "https://github.com/itsmefdil/tigolingo";
+const link = (url: string) => (e: React.MouseEvent) => { e.preventDefault(); void openLink(url); };
 
 /** First run: finds Ollama / LM Studio on this Mac, or helps install Ollama and pull a model. */
 function LocalSetup({ onPick }: { onPick: (p: ProviderId, models: string[]) => void }) {
@@ -602,7 +605,7 @@ export function Settings() {
       </div>
 
       <p className="muted small" style={{ textAlign: "center", marginTop: "var(--s-3)" }}>
-        {t("update.madeBy")} <a href={AUTHOR_URL} onClick={(e) => { e.preventDefault(); void openLink(AUTHOR_URL); }}>mehmetozer.dev</a>
+        Tigolingo · {t("update.basedOn")}: <a href={UPSTREAM_URL} onClick={link(UPSTREAM_URL)}>Sprigo</a> (Mehmet Özer Özdaş) · {t("update.maintainedBy")}: <a href={FORK_URL} onClick={link(FORK_URL)}>Fadilah Riczky</a>
       </p>
     </>
   );

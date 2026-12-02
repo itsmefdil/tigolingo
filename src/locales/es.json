@@ -4,7 +4,7 @@
   },
   "error": {
     "title": "Algo ha salido mal",
-    "desc": "Sprigo ha encontrado un error inesperado al dibujar esta pantalla. Tus datos están a salvo. Recarga para continuar; si vuelve a pasar, copia los detalles de abajo y envíalos al desarrollador.",
+    "desc": "Tigolingo ha encontrado un error inesperado al dibujar esta pantalla. Tus datos están a salvo. Recarga para continuar; si vuelve a pasar, copia los detalles de abajo y envíalos al desarrollador.",
     "reload": "Recargar",
     "details": "Detalles técnicos",
     "copy": "Copiar detalles",
@@ -13,20 +13,20 @@
   },
   "boot": {
     "newerTitle": "Estos datos son de una versión más nueva",
-    "newerDesc": "Tus datos los guardó una versión más nueva de Sprigo. Actualiza la app para abrirlos. Esta versión no los modificará.",
-    "failedTitle": "Sprigo no pudo abrir tus datos",
+    "newerDesc": "Tus datos los guardó una versión más nueva de Tigolingo. Actualiza la app para abrirlos. Esta versión no los modificará.",
+    "failedTitle": "Tigolingo no pudo abrir tus datos",
     "failedDesc": "Algo salió mal al abrir la base de datos. Detalles:",
     "unreachableTitle": "No se puede acceder a la carpeta de datos",
     "unreachableDesc": "Conecta la unidad o asegúrate de que la carpeta esté disponible y vuelve a intentarlo.",
     "lockedTitle": "Tus datos están abiertos en {{device}}",
-    "lockedDesc": "Cierra Sprigo allí y vuelve a intentarlo. Si tomas el control, los cambios que ese dispositivo aún no haya guardado podrían perderse.",
+    "lockedDesc": "Cierra Tigolingo allí y vuelve a intentarlo. Si tomas el control, los cambios que ese dispositivo aún no haya guardado podrían perderse.",
     "retry": "Reintentar",
     "takeOver": "Tomar el control",
     "useDefault": "Usar la carpeta predeterminada",
     "onPhoneTitle": "Sigue en tu móvil",
-    "onPhoneDesc": "Sprigo está abierto en tu móvil, así que esta ventana espera para proteger tu progreso. Vuelve aquí cuando quieras.",
+    "onPhoneDesc": "Tigolingo está abierto en tu móvil, así que esta ventana espera para proteger tu progreso. Vuelve aquí cuando quieras.",
     "onDesktopTitle": "Sigue en tu ordenador",
-    "onDesktopDesc": "Sprigo se abrió en tu ordenador, así que esta pantalla espera para proteger tu progreso.",
+    "onDesktopDesc": "Tigolingo se abrió en tu ordenador, así que esta pantalla espera para proteger tu progreso.",
     "continueHere": "Continuar aquí"
   },
   "nav": {
@@ -326,7 +326,7 @@
     "goalDone": "Objetivo cumplido",
     "goalLeft": "Faltan {{n}} {{unit}}",
     "goalShort": "{{n}} {{unit}} menos",
-    "notifyTitle": "Tu semana en Sprigo",
+    "notifyTitle": "Tu semana en Tigolingo",
     "notifyBody": "La semana pasada ganaste {{n}} XP. Mira el informe completo en tu perfil."
   },
   "profile": {
@@ -393,9 +393,9 @@
     "achDone": "Conseguido"
   },
   "memory": {
-    "title": "Sprigo te conoce",
-    "empty": "Todavía nada. Cuando hables con un tutor o charles sobre tu propio tema, aquí aparecerá lo que Sprigo aprende de ti.",
-    "emptyOff": "La memoria está desactivada: Sprigo no guarda ni usa nada sobre ti. Actívala en Ajustes > Privacidad y datos.",
+    "title": "Tigolingo te conoce",
+    "empty": "Todavía nada. Cuando hables con un tutor o charles sobre tu propio tema, aquí aparecerá lo que Tigolingo aprende de ti.",
+    "emptyOff": "La memoria está desactivada: Tigolingo no guarda ni usa nada sobre ti. Actívala en Ajustes > Privacidad y datos.",
     "hint": "Toca una línea para corregirla o quita lo que no deba guardarse.",
     "kinds": {
       "interest": "Intereses",
@@ -408,14 +408,14 @@
     "forget": "Olvidar: {{text}}",
     "forgetOne": "Olvidar",
     "forgetAll": "Olvidarlo todo",
-    "forgetAllSure": "¿Quieres que Sprigo olvide todo lo que sabe de ti?",
+    "forgetAllSure": "¿Quieres que Tigolingo olvide todo lo que sabe de ti?",
     "cancel": "Cancelar",
-    "saved_one": "Sprigo recordará {{count}} cosa nueva sobre ti (Perfil)",
-    "saved_other": "Sprigo recordará {{count}} cosas nuevas sobre ti (Perfil)",
-    "saved_many": "Sprigo recordará {{count}} cosas nuevas sobre ti (Perfil)",
-    "count_one": "Sprigo sabe {{count}} cosa sobre ti",
-    "count_many": "Sprigo sabe {{count}} cosas sobre ti",
-    "count_other": "Sprigo sabe {{count}} cosas sobre ti",
+    "saved_one": "Tigolingo recordará {{count}} cosa nueva sobre ti (Perfil)",
+    "saved_other": "Tigolingo recordará {{count}} cosas nuevas sobre ti (Perfil)",
+    "saved_many": "Tigolingo recordará {{count}} cosas nuevas sobre ti (Perfil)",
+    "count_one": "Tigolingo sabe {{count}} cosa sobre ti",
+    "count_many": "Tigolingo sabe {{count}} cosas sobre ti",
+    "count_other": "Tigolingo sabe {{count}} cosas sobre ti",
     "none": "Nada todavía"
   },
   "coach": {
@@ -601,18 +601,18 @@
     "bargeIn": "Interrumpir al tutor",
     "bargeInDesc": "En la clase en vivo puedes hablar mientras el tutor habla para interrumpirlo. Desactívalo si el tutor se calla solo porque el micrófono oye los altavoces.",
     "memory": "Recuérdame",
-    "memoryDesc": "Sprigo guarda lo duradero que le cuentas a tu tutor (intereses, planes, lo que te cuesta) y lo usa en las lecciones. Nada sale de este dispositivo salvo que tu proveedor de IA esté en la nube.",
+    "memoryDesc": "Tigolingo guarda lo duradero que le cuentas a tu tutor (intereses, planes, lo que te cuesta) y lo usa en las lecciones. Nada sale de este dispositivo salvo que tu proveedor de IA esté en la nube.",
     "speech": "Análisis de voz",
     "speechDesc": "Mide el ritmo y los tiempos mientras hablas con un tutor (qué tan rápido respondes, pausas, longitud de las frases) para adaptar la lección y mostrar tu progreso. No se graba el audio.",
     "phone": "Usar en tu móvil",
-    "phoneDesc": "Abre Sprigo a tus propios dispositivos mediante Tailscale; tus datos se quedan en este ordenador.",
+    "phoneDesc": "Abre Tigolingo a tus propios dispositivos mediante Tailscale; tus datos se quedan en este ordenador.",
     "phoneMissing": "Tailscale no está instalado en este ordenador.",
     "phoneSignIn": "Abre Tailscale en este ordenador e inicia sesión.",
     "phoneAbout": "Cómo funciona",
     "phoneShowQr": "Mostrar el código",
     "phoneHow1": "Instala Tailscale en este ordenador y en tu móvil, e inicia sesión con la misma cuenta.",
     "phoneHow2": "Activa esto y escanea el código con la cámara del móvil.",
-    "phoneHow3": "En iPhone, desactiva el modo silencio para oír al tutor. Sprigo se abre en un solo dispositivo a la vez.",
+    "phoneHow3": "En iPhone, desactiva el modo silencio para oír al tutor. Tigolingo se abre en un solo dispositivo a la vez.",
     "phoneGetTailscale": "Descargar Tailscale",
     "phoneOk": "Vale",
     "phoneScan": "Escanea con tu móvil",
@@ -621,7 +621,7 @@
     "phoneApproveDesc": "Tu tailnet aún no permite compartir. Permítelo en la página que se abre y vuelve a activar esto.",
     "phoneApproveOpen": "Abrir Tailscale",
     "reminder": "Recordatorios",
-    "reminderDesc": "Sprigo te avisa varias veces al día y se calla cuando ya has practicado. Mientras esté activado, sigue en segundo plano.",
+    "reminderDesc": "Tigolingo te avisa varias veces al día y se calla cuando ya has practicado. Mientras esté activado, sigue en segundo plano.",
     "reduceMotion": "Reducir movimiento",
     "reduceMotionDesc": "Mantén las animaciones al mínimo",
     "textSize": "Tamaño del texto",
@@ -863,7 +863,7 @@
     "geminiGood": "Modelos rápidos de Google en la nube; necesita una clave API.",
     "geminiInfo": "Los modelos Gemini escriben tus lecciones y chats. Las solicitudes van a Google; límites y precios dependen de tu clave.",
     "openrouterGood": "Cientos de modelos de muchos laboratorios con una sola clave de API.",
-    "openrouterInfo": "Se conecta a OpenRouter, que envía cada petición al modelo que elijas (OpenAI, Anthropic, Google, modelos abiertos…). Las peticiones van a OpenRouter y al proveedor del modelo; se cobran por uso en tu clave de OpenRouter. Sprigo desactiva el razonamiento del modelo cuando puede, para que las lecciones sigan siendo rápidas.",
+    "openrouterInfo": "Se conecta a OpenRouter, que envía cada petición al modelo que elijas (OpenAI, Anthropic, Google, modelos abiertos…). Las peticiones van a OpenRouter y al proveedor del modelo; se cobran por uso en tu clave de OpenRouter. Tigolingo desactiva el razonamiento del modelo cuando puede, para que las lecciones sigan siendo rápidas.",
     "openrouterSignIn": "Iniciar sesión con OpenRouter",
     "openrouterSigningIn": "Esperando a tu navegador…",
     "openrouterSignInHint": "Abre openrouter.ai en tu navegador. No hay que copiar ninguna clave; se guarda en tu llavero.",
@@ -872,7 +872,7 @@
     "openrouterFailed": "No se pudo iniciar sesión con OpenRouter",
     "configure": "Ajustes de {{name}}",
     "backup": "Respaldo",
-    "backupDesc": "Tu proveedor principal escribe tus lecciones. Elige otro como respaldo y Sprigo lo usará cuando el principal falle.",
+    "backupDesc": "Tu proveedor principal escribe tus lecciones. Elige otro como respaldo y Tigolingo lo usará cuando el principal falle.",
     "saveBackup": "Usar como respaldo",
     "removeBackup": "Quitar respaldo",
     "backupSaved": "Proveedor de respaldo guardado",
@@ -894,16 +894,17 @@
   },
   "update": {
     "section": "Actualizaciones",
-    "version": "Sprigo {{version}}",
+    "version": "Tigolingo {{version}}",
     "desc": "Las versiones nuevas se descargan de GitHub y se instalan al reiniciar",
     "check": "Buscar",
     "none": "Tienes la última versión",
-    "title": "Sprigo {{version}} está disponible",
+    "title": "Tigolingo {{version}} está disponible",
     "install": "Actualizar y reiniciar",
     "later": "Más tarde",
     "downloading": "Descargando… {{pct}}%",
-    "madeBy": "Desarrollado por Mehmet Özer Özdaş ·",
-    "whatsNew": "Novedades de Sprigo {{version}}",
+    "basedOn": "Basado en",
+    "maintainedBy": "Mantenido por",
+    "whatsNew": "Novedades de Tigolingo {{version}}",
     "gotIt": "Entendido"
   },
   "voice": {
@@ -951,7 +952,7 @@
     "whisperMissing": "El modelo Whisper no está en esta versión (solo en la app de escritorio).",
     "micBlocked": "No se pudo usar el micrófono: {{error}}",
     "fellBackTitle": "Se cambió a la voz del sistema",
-    "fellBack": "La voz que elegiste no pudo hablar aquí, así que Sprigo cambió a la voz del sistema. Puedes elegir otra voz en Ajustes.",
+    "fellBack": "La voz que elegiste no pudo hablar aquí, así que Tigolingo cambió a la voz del sistema. Puedes elegir otra voz en Ajustes.",
     "fellBackAction": "Ir a Ajustes",
     "using": "Hablando con: {{name}}",
     "notForLang": "No disponible para {{lang}}",
@@ -991,7 +992,7 @@
     "export": "Exportar",
     "import": "Importar",
     "reveal": "Mostrar en Finder",
-    "existsTitle": "Esta carpeta ya tiene datos de Sprigo",
+    "existsTitle": "Esta carpeta ya tiene datos de Tigolingo",
     "useThere": "Usar los datos de allí",
     "copyThere": "Copiar allí los datos de este dispositivo",
     "copyNote": "Si copias, los datos que ya hay allí pasan a su carpeta de copias de seguridad.",
@@ -1000,9 +1001,9 @@
     "importConfirm": "Reemplazar y reiniciar",
     "exported": "Datos exportados",
     "lockedThere": "Esa carpeta está abierta en {{device}}",
-    "notDb": "Ese archivo no es una base de datos de Sprigo",
+    "notDb": "Ese archivo no es una base de datos de Tigolingo",
     "failed": "No funcionó: {{error}}",
-    "fileType": "datos de Sprigo"
+    "fileType": "datos de Tigolingo"
   },
   "nudges": {
     "general": [
@@ -1015,7 +1016,7 @@
         "b": "Lección corta, gran diferencia. ¡Vamos!"
       },
       {
-        "t": "Sprigo te echa de menos",
+        "t": "Tigolingo te echa de menos",
         "b": "{{lang}}: tus palabras se sienten algo solas. ¿Te pasas?"
       },
       {
@@ -1182,7 +1183,7 @@
     "fruit": "Frutos",
     "fruitDesc": "Cada prueba de nivel que superas hace crecer un fruto.",
     "toShop": "Tienda",
-    "noteLoading": "Sprigo te está escribiendo una nota…"
+    "noteLoading": "Tigolingo te está escribiendo una nota…"
   },
   "lookup": {
     "loading": "Buscando…",
@@ -1227,40 +1228,40 @@
     "open": "Ayuda",
     "more": "Más en la wiki",
     "stuck": "¿Sigues atascado?",
-    "qa": "Pregunta en Q&A",
+    "issue": "Abrir un issue",
     "wiki": "Wiki",
     "topics": {
       "ai": {
         "q": "¿Cómo configuro la IA?",
-        "a": "Sprigo necesita un modelo de lenguaje para escribir las lecciones. Lo más fácil es Ollama: instálalo y abre Sprigo; lo encuentra y te ofrece descargar qwen3.5:4b (unos 3,3 GB). LM Studio también sirve: inicia su servidor local y carga un modelo.\n¿Sin modelo local? Usa un proveedor en la nube (OpenAI, Anthropic, Gemini, OpenRouter) con tu propia clave de API. Las claves se guardan en el llavero del sistema.\nCámbialo en Ajustes → IA y voz → Proveedor de IA."
+        "a": "Tigolingo necesita un modelo de lenguaje para escribir las lecciones. Lo más fácil es Ollama: instálalo y abre Tigolingo; lo encuentra y te ofrece descargar qwen3.5:4b (unos 3,3 GB). LM Studio también sirve: inicia su servidor local y carga un modelo.\n¿Sin modelo local? Usa un proveedor en la nube (OpenAI, Anthropic, Gemini, OpenRouter) con tu propia clave de API. Las claves se guardan en el llavero del sistema.\nCámbialo en Ajustes → IA y voz → Proveedor de IA."
       },
       "aiConnect": {
         "q": "«No se encontró un modelo local» o «No se pudo conectar»",
-        "a": "Ollama: abre la app de Ollama. Sprigo la busca en http://localhost:11434. Si no tiene modelos, deja que Sprigo descargue el sugerido o ejecuta: ollama pull qwen3.5:4b\nLM Studio: inicia su servidor local y carga un modelo.\nNube: revisa la clave de API y el saldo de tu cuenta.\nUna VPN o un cortafuegos también pueden bloquear localhost."
+        "a": "Ollama: abre la app de Ollama. Tigolingo la busca en http://localhost:11434. Si no tiene modelos, deja que Tigolingo descargue el sugerido o ejecuta: ollama pull qwen3.5:4b\nLM Studio: inicia su servidor local y carga un modelo.\nNube: revisa la clave de API y el saldo de tu cuenta.\nUna VPN o un cortafuegos también pueden bloquear localhost."
       },
       "weak": {
         "q": "¿Por qué las lecciones a veces son flojas o tienen errores?",
         "a": "Normalmente el modelo es demasiado pequeño o simplemente débil. En Ajustes ves qué puntuación obtuvo cada modelo probado; usa uno marcado como medido bueno. Si un ejercicio está mal, puedes reclamarlo en la lección.\nLas lecciones se generan una vez y se guardan, así que un modelo lento se nota sobre todo la primera vez que abres un paso."
       },
       "mic": {
-        "q": "Sprigo no me oye",
-        "a": "Permite el micrófono y reinicia Sprigo:\nmacOS: Ajustes del Sistema → Privacidad y seguridad → Micrófono → Sprigo\nWindows: Configuración → Privacidad y seguridad → Micrófono → permitir aplicaciones de escritorio\nLinux: elige tu dispositivo de entrada en la configuración de sonido.\nComprueba también que Ajustes → Preferencias → Ejercicios orales esté activado y prueba el micrófono con Probar en Reconocimiento de voz."
+        "q": "Tigolingo no me oye",
+        "a": "Permite el micrófono y reinicia Tigolingo:\nmacOS: Ajustes del Sistema → Privacidad y seguridad → Micrófono → Tigolingo\nWindows: Configuración → Privacidad y seguridad → Micrófono → permitir aplicaciones de escritorio\nLinux: elige tu dispositivo de entrada en la configuración de sonido.\nComprueba también que Ajustes → Preferencias → Ejercicios orales esté activado y prueba el micrófono con Probar en Reconocimiento de voz."
       },
       "voice": {
         "q": "¿Qué voz debo usar?",
-        "a": "Piper funciona dentro de la app y habla todos los idiomas de los cursos. Kokoro es la voz local más natural, pero solo habla inglés. La voz del sistema usa las voces instaladas en tu sistema operativo, y ElevenLabs es una voz en la nube con tu propia clave.\nSi una voz no puede hablar, Sprigo cambia a la voz del sistema.\n¿El tutor se calla solo? El micrófono oye tus altavoces: usa auriculares o desactiva Interrumpir al tutor."
+        "a": "Piper funciona dentro de la app y habla todos los idiomas de los cursos. Kokoro es la voz local más natural, pero solo habla inglés. La voz del sistema usa las voces instaladas en tu sistema operativo, y ElevenLabs es una voz en la nube con tu propia clave.\nSi una voz no puede hablar, Tigolingo cambia a la voz del sistema.\n¿El tutor se calla solo? El micrófono oye tus altavoces: usa auriculares o desactiva Interrumpir al tutor."
       },
       "phone": {
-        "q": "¿Puedo usar Sprigo en el móvil?",
+        "q": "¿Puedo usar Tigolingo en el móvil?",
         "a": "Sí, con Tailscale: Ajustes → Privacidad y datos → Usar en tu móvil. El móvil usa los datos, el reconocimiento de voz y el modelo local del ordenador, así que el ordenador debe estar encendido. Los proveedores en la nube no funcionan allí, porque las claves se quedan en el ordenador.\nEn el iPhone, desactiva el modo silencio para oír al tutor."
       },
       "data": {
         "q": "¿Dónde están mis datos?",
-        "a": "En una base de datos local dentro de la carpeta de datos, con copias diarias en su carpeta backups:\nmacOS: ~/Library/Application Support/com.ozerozdas.sprigo\nWindows: %APPDATA%\\com.ozerozdas.sprigo\nLinux: ~/.local/share/com.ozerozdas.sprigo\nEn Ajustes → Privacidad y datos puedes cambiar la carpeta (una carpeta sincronizada permite usarla en dos ordenadores), exportar o importar una copia."
+        "a": "En una base de datos local dentro de la carpeta de datos, con copias diarias en su carpeta backups:\nmacOS: ~/Library/Application Support/com.itsmefdil.tigolingo\nWindows: %APPDATA%\\com.itsmefdil.tigolingo\nLinux: ~/.local/share/com.itsmefdil.tigolingo\nEn Ajustes → Privacidad y datos puedes cambiar la carpeta (una carpeta sincronizada permite usarla en dos ordenadores), exportar o importar una copia."
       },
       "offline": {
         "q": "¿Funciona sin conexión? ¿Me escucha todo el tiempo?",
-        "a": "Con un modelo local, Whisper y una voz local, todo funciona sin conexión; solo las descargas necesitan internet. Sprigo es gratuito y de código abierto, sin cuenta.\nEl micrófono solo se activa en los ejercicios orales y las lecciones en vivo, y el audio nunca se guarda."
+        "a": "Con un modelo local, Whisper y una voz local, todo funciona sin conexión; solo las descargas necesitan internet. Tigolingo es gratuito y de código abierto, sin cuenta.\nEl micrófono solo se activa en los ejercicios orales y las lecciones en vivo, y el audio nunca se guarda."
       }
     }
   },

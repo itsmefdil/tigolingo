@@ -1,5 +1,5 @@
 # Cheap gate on every push/PR: typecheck, tests and `cargo check` per OS (compiles whisper.cpp, which is
-# what broke the release builds). No bundling or signing; the full builds run only on tags (release.yml).
+# what broke the release builds). No bundling or signing; this fork has no release builds (docs/RELEASE.md).
 name: check
 
 on:
@@ -86,7 +86,7 @@ jobs:
         shell: bash
         # cargo check only needs these paths to exist, not their contents
         run: mkdir -p dist && echo '<!doctype html>' > dist/index.html && touch src-tauri/resources/ggml-base-q5_1.bin
-      # Same as release.yml: ggml refuses MSVC on ARM, so whisper.cpp builds with clang-cl through Ninja.
+      # ggml refuses MSVC on ARM, so whisper.cpp builds with clang-cl through Ninja.
       - name: Windows ARM compiler
         if: matrix.platform == 'windows-11-arm'
         shell: bash

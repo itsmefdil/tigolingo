@@ -4,7 +4,7 @@ import type { SqlDb } from "./migrate";
 
 // One device at a time (MOBILE.md, "tek cihaz kuralı"): opening the phone takes the data over, and the desktop
 // waits behind a screen until "Continue here" reloads it, which in turn turns the phone away. No merging.
-const TAKEN = "Sprigo is open on the other device";
+const TAKEN = "Tigolingo is open on the other device";
 let handoff: ((to: "phone" | "desktop") => void) | null = null, missed: "phone" | "desktop" | null = null;
 /** The store shows the "continued on the other device" screen through this. */
 export function onHandoff(f: (to: "phone" | "desktop") => void) { handoff = f; if (missed) f(missed); }
@@ -50,7 +50,7 @@ export function registerOfflinePage() {
 export function remoteDb(): SqlDb {
   const post = async (kind: "select" | "execute", sql: string, args: unknown[] = [], take = false) => {
     // The desktop went away mid-session (no network, or 502-504 from Tailscale): reloading lets public/sw.js
-    // show the "open Sprigo on your computer" page.
+    // show the "open Tigolingo on your computer" page.
     const gone = () => { location.reload(); return new Promise<never>(() => {}); };
     const r = await fetch("/sql", { method: "POST", headers: { "Content-Type": "application/json", "X-Sprigo": "1" }, body: JSON.stringify({ kind, sql, args, take }) }).catch(gone);
     if (r.status >= 502 && r.status <= 504) return gone();
