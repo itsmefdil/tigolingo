@@ -8,6 +8,7 @@ import { SPEECH_PASS, hideAnswer, listenItems, madnessItems, matchesAnswer, norm
 import { MicButton } from "./Mic";
 import { answerLang } from "./evalRules";
 import { sttReady } from "./stt";
+import { routed } from "./audioDevices";
 import { dueToday } from "./srs";
 import { prewarm, speak, SPEED } from "./tts";
 import { Words } from "./Words";
@@ -43,7 +44,7 @@ export const sfxState = { on: true };
 let actx: AudioContext | undefined;
 export function sfx(kind: "ok" | "bad" | "done") {
   if (!sfxState.on) return;
-  actx ??= new AudioContext();
+  actx ??= routed(new AudioContext());
   const notes = { ok: [660, 880], bad: [220, 175], done: [523, 659, 784] }[kind];
   notes.forEach((f, i) => {
     const o = actx!.createOscillator(), g = actx!.createGain(), at = actx!.currentTime + i * 0.1;

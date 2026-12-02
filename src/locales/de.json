@@ -660,7 +660,8 @@
         "garden": "Garten-Notizen",
         "title": "Titel"
       }
-    }
+    },
+    "audio": "Audiogeräte"
   },
   "rail": {
     "label": "Fortschritt",
@@ -1270,5 +1271,13 @@
     "checkTitle": "Dein Eintrag, geprüft",
     "checkNoAi": "Richte die KI ein, um deinen Eintrag prüfen zu lassen.",
     "checkFailed": "Der Eintrag konnte nicht geprüft werden."
+  },
+  "audio": {
+    "mic": "Mikrofon",
+    "speaker": "Lautsprecher",
+    "default": "Systemstandard",
+    "test": "Testton abspielen",
+    "gone": "Das zuvor gewählte Gerät ist nicht verbunden; bis dahin wird der Systemstandard verwendet.",
+    "noSpeaker": "Der Lautsprecher kann hier nicht gewählt werden; wähle ihn in den Toneinstellungen des Systems."
   }
 }

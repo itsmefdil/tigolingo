@@ -688,7 +688,8 @@
         "garden": "Notes du jardin",
         "title": "Titres"
       }
-    }
+    },
+    "audio": "Périphériques audio"
   },
   "rail": {
     "label": "Progression",
@@ -1306,5 +1307,13 @@
     "checkTitle": "Ton entrée, vérifiée",
     "checkNoAi": "Configure l'IA pour faire vérifier ton entrée.",
     "checkFailed": "L'entrée n'a pas pu être vérifiée."
+  },
+  "audio": {
+    "mic": "Microphone",
+    "speaker": "Haut-parleur",
+    "default": "Par défaut du système",
+    "test": "Jouer un son de test",
+    "gone": "L'appareil choisi n'est pas connecté ; celui par défaut du système est utilisé en attendant.",
+    "noSpeaker": "Le haut-parleur ne peut pas être choisi ici ; choisis-le dans les réglages son du système."
   }
 }

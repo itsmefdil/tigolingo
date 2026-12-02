@@ -688,7 +688,8 @@
         "garden": "Notas del jardín",
         "title": "Títulos"
       }
-    }
+    },
+    "audio": "Dispositivos de audio"
   },
   "rail": {
     "label": "Progreso",
@@ -1306,5 +1307,13 @@
     "checkTitle": "Tu entrada, revisada",
     "checkNoAi": "Configura la IA para que revise tu entrada.",
     "checkFailed": "No se pudo revisar la entrada."
+  },
+  "audio": {
+    "mic": "Micrófono",
+    "speaker": "Altavoz",
+    "default": "Predeterminado del sistema",
+    "test": "Reproducir un sonido de prueba",
+    "gone": "El dispositivo elegido antes no está conectado; se usa el predeterminado del sistema hasta que lo esté.",
+    "noSpeaker": "El altavoz no se puede elegir aquí; elígelo en los ajustes de sonido del sistema."
   }
 }

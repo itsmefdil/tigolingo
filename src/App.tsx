@@ -27,6 +27,7 @@ import { Garden } from "./screens/Garden";
 import { Grammar } from "./screens/Grammar";
 import { Notes } from "./screens/Notes";
 import { Settings } from "./screens/Settings";
+import { restoreSpeaker } from "./audioDevices";
 import { Avatar, ProfileGate, useLangName } from "./screens/Profiles";
 import { Practice, League, Shop, Profile, Stories, Roleplay, Friends, Notifications, LiveButton } from "./screens/Screens";
 
@@ -267,6 +268,7 @@ export default function App() {
     document.documentElement.dataset.font = s.readableFont ? "readable" : "default";
     document.documentElement.dataset.contrast = s.highContrast ? "high" : "default";
   }, [s.soundOn, s.reduceMotion, s.readableFont, s.highContrast]);
+  useEffect(() => { void restoreSpeaker(); }, []); // the picked speaker, again for this launch
   useEffect(() => { textSize(s.textSize).catch((e) => console.warn("text size", e)); }, [s.textSize]);
 
   // Once per launch, after sign-in so the sheet has somewhere to show: what's new after an update, else a quiet update check.

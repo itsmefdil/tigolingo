@@ -660,7 +660,8 @@
         "garden": "Kertjegyzetek",
         "title": "Címek"
       }
-    }
+    },
+    "audio": "Hangeszközök"
   },
   "rail": {
     "label": "Haladás",
@@ -1270,5 +1271,13 @@
     "checkTitle": "Az ellenőrzött bejegyzésed",
     "checkNoAi": "Állítsd be az AI-t a bejegyzés ellenőrzéséhez.",
     "checkFailed": "A bejegyzést nem sikerült ellenőrizni."
+  },
+  "audio": {
+    "mic": "Mikrofon",
+    "speaker": "Hangszóró",
+    "default": "Rendszer alapértelmezett",
+    "test": "Teszthang lejátszása",
+    "gone": "A korábban választott eszköz nincs csatlakoztatva; addig a rendszer alapértelmezettje szól.",
+    "noSpeaker": "A hangszóró itt nem választható; válaszd ki a rendszer hangbeállításaiban."
   }
 }

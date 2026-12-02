@@ -679,7 +679,8 @@
       "title": "Utilizzo dei token",
       "tokens": "{{input}} token in entrata · {{output}} token in uscita",
       "total": "Tutte le funzioni"
-    }
+    },
+    "audio": "Dispositivi audio"
   },
   "rail": {
     "label": "Progresso",
@@ -1306,5 +1307,13 @@
     "checkTitle": "La tua voce, controllata",
     "checkNoAi": "Configura l'IA per far controllare la voce.",
     "checkFailed": "Non è stato possibile controllare la voce."
+  },
+  "audio": {
+    "mic": "Microfono",
+    "speaker": "Altoparlante",
+    "default": "Predefinito di sistema",
+    "test": "Riproduci un suono di prova",
+    "gone": "Il dispositivo scelto non è collegato; finché non lo è si usa quello predefinito di sistema.",
+    "noSpeaker": "L'altoparlante non si può scegliere qui; sceglilo nelle impostazioni audio del sistema."
   }
 }
