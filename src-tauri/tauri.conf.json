@@ -4,9 +4,9 @@
   "version": "1.16.0",
   "identifier": "com.itsmefdil.tigolingo",
   "build": {
-    "beforeDevCommand": "pnpm dev",
+    "beforeDevCommand": "bun run dev",
     "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "pnpm fetch-model && pnpm build",
+    "beforeBuildCommand": "bun run fetch-model && bun run build",
     "frontendDist": "../dist"
   },
   "app": {

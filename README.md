@@ -41,20 +41,15 @@ Data stays where Sprigo kept it, but under the new app id: `com.itsmefdil.tigoli
 
 ## Build and run
 
-There are no prebuilt releases. Build from source. You need Node.js with pnpm, Rust, and the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
+There are no prebuilt releases. Build from source. You need [Bun](https://bun.sh), Node.js 22 or newer (the unit tests run on `node --test`), Rust, and the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
 
 ```bash
-pnpm install --frozen-lockfile
-pnpm fetch-model    # Whisper and the speech detector, into src-tauri/resources
-pnpm tauri dev      # run
-pnpm tauri build    # installers in src-tauri/target/release/bundle
-pnpm test           # unit tests
-```
-
-With [Bun](https://bun.sh) instead of pnpm, keep installing with pnpm (`bunx pnpm@10 install --frozen-lockfile`): `bun install` rewrites `package.json` and drops the pnpm patches. Then run:
-
-```bash
-bun run tauri dev --config '{"build":{"beforeDevCommand":"bun run dev"}}'
+bun install --frozen-lockfile
+bun run fetch-model    # Whisper and the speech detector, into src-tauri/resources
+bun run tauri dev      # run
+bun run tauri build    # installers in src-tauri/target/release/bundle
+bun run test           # unit tests (`bun test` is Bun's own runner, not these)
+bun run test:e2e       # UI flows in Chromium; first time: bunx playwright install chromium
 ```
 
 ## AI model

@@ -1,12 +1,12 @@
 FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS build
 WORKDIR /src
-RUN npm install -g pnpm@10
-COPY package.json pnpm-lock.yaml ./
+RUN npm install -g bun@1.3.14
+COPY package.json bun.lock ./
 COPY patches ./patches
-RUN pnpm install --frozen-lockfile
+RUN bun install --frozen-lockfile
 COPY . .
 ENV VITE_STANDALONE_WEB=1
-RUN pnpm build
+RUN bun run build
 
 FROM python:3.12-slim@sha256:191083cdf6c7bda8c76158983163ead5d5cf7b77cf3033e805bb0f5296f51b4b
 WORKDIR /app

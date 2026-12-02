@@ -320,7 +320,7 @@ export function AiSheet() {
   );
 }
 
-/** What the model measured like (#37): pnpm bench latency and pnpm eval quality, bundled in modelGuideData.ts. */
+/** What the model measured like (#37): bun run bench latency and bun run eval quality, bundled in modelGuideData.ts. */
 function ModelGuide({ m }: { m: Measurement }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage ?? "en";

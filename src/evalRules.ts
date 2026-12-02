@@ -1,4 +1,4 @@
-// Rule checks for `pnpm eval` (#21): what a generated exercise must get right beyond its JSON shape.
+// Rule checks for `bun run eval` (#21): what a generated exercise must get right beyond its JSON shape.
 // Pure module (no Vite/Tauri imports), tested by src/evalRules.test.ts.
 import { givesAway, normalize, REGISTRY, strayScript } from "./activities.ts";
 
