@@ -670,6 +670,7 @@
         "story": "Storie",
         "tutor": "Tutor e giochi di ruolo",
         "writing": "Scrittura",
+        "noise": "Rumore di fondo, ignorato",
         "title": "Titoli"
       },
       "month": "Mese",
@@ -1056,6 +1057,7 @@
     "message": "Messaggi",
     "micOn": "Attiva il microfono",
     "micOff": "Disattiva microfono",
+    "writing": "Lo trascrivo…",
     "micDenied": "Il microfono non è disponibile — scrivi invece",
     "camOn": "Attiva la fotocamera",
     "camOff": "Disattiva la fotocamera",

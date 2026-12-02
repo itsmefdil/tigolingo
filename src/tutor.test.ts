@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { CourseLevel } from "./course.ts";
-import { currentUnit, describeEvent, filler, HISTORY_IN_PROMPT, isNoise, looseTutor, mergeInput, partialSay, sentences, silenceDelay, spokenText, tutorPrompt, tutorSystem, type TutorMsg, type TutorReply } from "./tutor.ts";
+import { currentUnit, describeEvent, filler, HISTORY_IN_PROMPT, isNoise, looseTutor, mergeInput, supersedable, partialSay, sentences, silenceDelay, spokenText, tutorPrompt, tutorSystem, type TutorMsg, type TutorReply } from "./tutor.ts";
 
 const ctx = { name: "Mia", persona: "Cheerful barista.", target: "English", native: "Turkish", level: "A2", unit: "Food", words: ["apple", "bread"], grammar: ["I like + noun"], about: [] as string[] };
 
@@ -169,4 +169,10 @@ test("spokenText only lets real text into the transcript", () => {
   // Data from the model and the microphone is not type-checked at runtime.
   assert.equal(spokenText({ from: "tutor", text: undefined as unknown as string, via: "voice" }), "");
   assert.equal(spokenText({ from: "me", text: 42 as unknown as string, via: "voice" }), "");
+});
+
+test("supersedable: a reply to talk, silence or toggles is dropped when the learner speaks first; practice steps are not", () => {
+  for (const e of [{ kind: "user_said", text: "hi" }, { kind: "user_typed", text: "hi" }, { kind: "silence", seconds: 20 }, { kind: "start" }, { kind: "mic", on: true }, { kind: "cam", on: false }] as const)
+    assert.equal(supersedable(e), true, e.kind);
+  for (const e of [{ kind: "practice_item" }, { kind: "practice_read" }, { kind: "practice_stuck" }] as const) assert.equal(supersedable(e as never), false, e.kind);
 });

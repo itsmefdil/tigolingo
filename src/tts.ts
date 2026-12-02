@@ -306,18 +306,34 @@ async function viaWorker(e: Engine, text: string, voice: string, mine: number, d
 }
 
 /** Plays one line an HTTP engine returns as an audio file (MP3); throws before any audio to fall back. */
+/** One line's audio from an HTTP engine, decoded. */
+async function fetchLine(req: () => Promise<ByteRequest>): Promise<Chunk[]> {
+  const { url, headers, body, pcm } = await req();
+  const r = await http(url, { method: "POST", headers, body, signal: AbortSignal.timeout(30_000) });
+  if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 300)}`);
+  if (pcm) return [{ audio: pcm16(await r.arrayBuffer()), rate: pcmRate(r.headers.get("content-type")) }];
+  const buf = await (actx ??= new AudioContext()).decodeAudioData(await r.arrayBuffer()); // a suspended context decodes too
+  return [{ audio: buf.getChannelData(0), rate: buf.sampleRate }];
+}
+// Lines being fetched ahead (prefetch), so speaking one waits for that request instead of sending a second.
+const inflight = new Map<string, Promise<Chunk[]>>();
+function lineAudio(cacheKey: string, req: () => Promise<ByteRequest>): Promise<Chunk[]> {
+  if (cacheKey.startsWith("test:")) return fetchLine(req); // a test must reach the server
+  const hit = cache.get(cacheKey);
+  if (hit) return Promise.resolve(hit);
+  let p = inflight.get(cacheKey);
+  if (!p) {
+    p = fetchLine(req).finally(() => inflight.delete(cacheKey));
+    inflight.set(cacheKey, p);
+  }
+  return p;
+}
+
 async function viaBytes(cacheKey: string, req: () => Promise<ByteRequest>, mine: number, done: () => void) {
   const ctx = await audioCtx(mine);
   if (!ctx) return;
   const { play, end } = player(ctx, mine, done);
-  let hit = cacheKey.startsWith("test:") ? undefined : cache.get(cacheKey); // a test must reach the server
-  if (!hit) {
-    const { url, headers, body, pcm } = await req();
-    const r = await http(url, { method: "POST", headers, body, signal: AbortSignal.timeout(30_000) });
-    if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 300)}`);
-    if (pcm) hit = [{ audio: pcm16(await r.arrayBuffer()), rate: pcmRate(r.headers.get("content-type")) }];
-    else { const buf = await ctx.decodeAudioData(await r.arrayBuffer()); hit = [{ audio: buf.getChannelData(0), rate: buf.sampleRate }]; }
-  }
+  const hit = await lineAudio(cacheKey, req);
   remember(cache, cacheKey, hit);
   if (mine !== seq) return;
   hit.forEach(play);
@@ -376,6 +392,31 @@ export const resetTtsNotice = () => { noticed = false; };
 const fellBack = () => { if (!noticed) { noticed = true; fallbackSubs.forEach((f) => f()); } };
 const STILL_LOADING = "Piper voice still loading"; // a first download: the next lines use it, not worth a notice
 
+/** The engine, its voice, the speed and the cache key `speak` would use for this line. */
+async function lineFor(text: string, lang: string, voice?: Voice, speed?: number) {
+  const [want, rate, accent] = await Promise.all([ttsProvider(), speed ?? ttsSpeed(), ttsAccent(lang)]);
+  const local = await engineFor(lang, voice, want, accent);
+  return { want, rate, accent, local, key: local && `${local[0]}:${local[1]}:${rate}\n${text}` };
+}
+
+/** True when lines come from an HTTP engine (a speech server, ElevenLabs): one request each, so they are worth asking for
+ *  ahead with `prefetch` and playing one sentence at a time. Local engines (Piper, Kokoro) already stream sentence by sentence. */
+export async function ttsFetches(lang: string, voice?: Voice): Promise<boolean> {
+  const { local } = await lineFor("", lang, voice);
+  return local?.[0] === "local" || local?.[0] === "elevenlabs";
+}
+
+/** Starts fetching a line's audio from an HTTP engine while something else plays, so `speak` finds it ready. A failure is
+ *  dropped here: `speak` asks again and falls back as usual. */
+export async function prefetch(text: string, lang: string, voice?: Voice): Promise<void> {
+  const { rate, local, key } = await lineFor(text, lang, voice);
+  if (!local || !key || !text.trim()) return;
+  if (local[0] === "local") {
+    const c: LocalTts = JSON.parse(local[1]), apiKey = await getLocalTtsKey().catch(() => null);
+    void lineAudio(key, async () => localRequest(c, text, rate, apiKey)).then((x) => remember(cache, key, x), () => {});
+  } else if (local[0] === "elevenlabs") void lineAudio(key, elevenLine(text, lang, local[1], undefined, rate)).then((x) => remember(cache, key, x), () => {});
+}
+
 /** One voice at a time: a new call cuts the previous one. Resolves when this speech ends or is cut.
  *  Falls back to the system voice if the local engine fails before any audio. `started` gets the time its audio begins.
  *  `speed` overrides the learner's setting (the slow replay). */
@@ -387,8 +428,7 @@ export async function speak(text: string, lang: string, voice?: Voice, started?:
   let done!: () => void;
   const over = new Promise<void>((ok) => { done = () => { if (mine === seq) prep(null); ok(); }; });
   finish = done;
-  const [want, rate, accent] = await Promise.all([ttsProvider(), speed ?? ttsSpeed(), ttsAccent(lang)]);
-  const local = await engineFor(lang, voice, want, accent);
+  const { want, rate, accent, local } = await lineFor(text, lang, voice, speed);
   if (local) {
     webAudio = true;
     try {
