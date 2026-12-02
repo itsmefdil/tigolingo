@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
   <!-- Tigolingo app icon: a friendly white tiger cub ("Tigo") in a speech bubble, answered by a second language bubble.
        macOS grid: 824px body on a 1024 canvas.
-       Regenerate PNG/ICNS/ICO with `pnpm tauri icon src-tauri/icons/icon.svg`.
+       Regenerate PNG/ICNS/ICO with `bun run tauri icon src-tauri/icons/icon.svg`.
 
        Colours are the light-theme tokens from src/styles.css :root. SVG cannot read CSS variables,
        so the values are inlined; the token names below are written without their leading dashes.

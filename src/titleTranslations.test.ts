@@ -1,4 +1,4 @@
-// Run: pnpm test  (node --test, native TS type stripping)
+// Run: bun run test  (node --test, native TS type stripping)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { missingTitles } from "./titleTranslations.ts";

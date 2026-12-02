@@ -253,7 +253,7 @@ mod tests {
         text
     }
 
-    /// Needs the detector model: `pnpm fetch-model`, then `cargo test -- --ignored`. Speech comes from macOS `say`,
+    /// Needs the detector model: `bun run fetch-model`, then `cargo test -- --ignored`. Speech comes from macOS `say`,
     /// after 1.5 s of silence with a loud click in it (a tap on the button) and before 1 s of silence.
     #[test]
     #[ignore]
@@ -276,7 +276,7 @@ mod tests {
         assert_eq!(super::vad_span(&model, &vec![0.0f32; 48000]).unwrap(), None);
     }
 
-    /// Needs the model: `pnpm fetch-model`, then `cargo test -- --ignored`. Speech comes from macOS `say`.
+    /// Needs the model: `bun run fetch-model`, then `cargo test -- --ignored`. Speech comes from macOS `say`.
     #[test]
     #[ignore]
     fn whisper_transcribes_speech() {

@@ -4,7 +4,7 @@ logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-pnpm-debug.log*
+bun-debug.log*
 lerna-debug.log*
 
 node_modules
@@ -28,10 +28,10 @@ src-tauri/resources/*.bin
 src-tauri/resources/*.part
 .serena
 
-# Lesson eval reports (pnpm eval)
+# Lesson eval reports (bun run eval)
 eval/
 
-# Playwright (pnpm test:e2e)
+# Playwright (bun run test:e2e)
 test-results/
 playwright-report/
 

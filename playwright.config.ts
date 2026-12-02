@@ -10,5 +10,5 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: { baseURL: "http://127.0.0.1:1420", locale: "en-US", trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  webServer: { command: "pnpm dev", url: "http://127.0.0.1:1420", reuseExistingServer: !process.env.CI },
+  webServer: { command: "bun run dev", url: "http://127.0.0.1:1420", reuseExistingServer: !process.env.CI },
 });

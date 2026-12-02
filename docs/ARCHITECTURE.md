@@ -119,7 +119,7 @@ Learning loop: teach = `learn` → recognise = `word_select` / `image_select` �
 
 ## 5. Packaging notes
 
-- `pnpm tauri build` → `src-tauri/target/release/bundle/…`. Most of the size is the bundled whisper model (~57 MB).
+- `bun run tauri build` → `src-tauri/target/release/bundle/…`. Most of the size is the bundled whisper model (~57 MB).
 - macOS signing is ad hoc (`bundle.macOS.signingIdentity: "-"`), so other Macs need the one-time `xattr` command from the [README](../README.md#install). Distribution without it needs a Developer ID Application certificate and notarization.
 - `[profile.release.build-override] strip = false`: with the macOS 27 linker, stripped proc-macro dylibs (sqlx-macros) fail to load. The app binary is still stripped.
 - Releases are built in CI ([RELEASE.md](RELEASE.md)). The repo must stay public: the updater downloads without signing in.

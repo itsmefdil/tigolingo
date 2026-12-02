@@ -1,6 +1,6 @@
-// Measured model guidance (#37): instead of hand-written advice, the AI settings show what `pnpm bench`
-// (live-lesson latency) and `pnpm eval` (lesson quality) found for a model. The bundled rows live in
-// src/modelGuideData.ts, written by `pnpm guide`. Pure for node --test (src/modelGuide.test.ts).
+// Measured model guidance (#37): instead of hand-written advice, the AI settings show what `bun run bench`
+// (live-lesson latency) and `bun run eval` (lesson quality) found for a model. The bundled rows live in
+// src/modelGuideData.ts, written by `bun run guide`. Pure for node --test (src/modelGuide.test.ts).
 
 export type Measurement = {
   /** Ollama's model name, e.g. "qwen3:8b". */

@@ -1,6 +1,6 @@
 // Live-lesson LLM latency against Ollama: the tutor's real prompt, schema and sentence split (src/tutor.ts), sent the way
 // src/ai.ts sends it (OpenAI-compatible /v1, streamed). Measures only the model; speech end → first sound is in src/latency.ts.
-// pnpm bench [model…]   (default: every model Ollama lists; EFFORT=low|none|… overrides the app's reasoning choice, TURNS=5)
+// bun run bench [model…]   (default: every model Ollama lists; EFFORT=low|none|… overrides the app's reasoning choice, TURNS=5)
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
@@ -71,7 +71,7 @@ for (const model of models) {
 console.log(`\nMedian of ${TURNS} turns:`);
 console.table(rows);
 
-// Keep the report: `pnpm guide` joins it with the eval reports into the table Settings shows (#37).
+// Keep the report: `bun run guide` joins it with the eval reports into the table Settings shows (#37).
 // The name goes to the second so two runs in one minute do not overwrite each other.
 const date = new Date().toISOString(), hardware = hardwareName();
 const stamp = date.slice(0, 19).replace("T", "-").replace(/:/g, "");
