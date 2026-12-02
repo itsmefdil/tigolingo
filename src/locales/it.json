@@ -243,7 +243,21 @@
     "tier6": "Quercia",
     "tier7": "Cedro",
     "tier8": "Radura",
-    "tier9": "Foresta"
+    "tier9": "Foresta",
+    "onlineTitle": "Gioca con studenti veri",
+    "onlineDesc": "Unisciti a un server di lega online. Fino ad allora, i tuoi rivali sono simulati.",
+    "onlineOn": "Lega online",
+    "onlineOnDesc": "I tuoi rivali sono studenti veri. I tuoi XP vengono inviati dopo ogni lezione.",
+    "onlineLoading": "Connessione al server della lega…",
+    "onlineError": "Il server della lega non è raggiungibile. Per ora vedi rivali simulati.",
+    "onlineJoin": "Unisciti",
+    "onlineLeave": "Esci",
+    "onlineJoinTitle": "Unisciti a una lega online",
+    "onlinePrivacy": "Il server vedrà il nome del tuo profilo ({{name}}), la lingua dell'app e i tuoi XP di ogni settimana. Nient'altro lascia questo dispositivo.",
+    "onlineServer": "Indirizzo del server della lega",
+    "onlineBadUrl": "Non sembra un indirizzo di server",
+    "onlineJoinFailed": "Impossibile unirsi. Controlla l'indirizzo e la connessione.",
+    "onlineSettling": "I risultati della settimana scorsa sono in via di definizione. La tua nuova lega inizia alle 02:00 UTC; gli XP che guadagni ora contano comunque."
   },
   "shop": {
     "title": "Negozio",

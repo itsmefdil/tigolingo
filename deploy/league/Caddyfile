@@ -1,0 +1,8 @@
+# HTTPS in front of the league server; Caddy gets and renews the certificate for LEAGUE_DOMAIN.
+{$LEAGUE_DOMAIN} {
+	encode gzip
+	request_body {
+		max_size 8KB
+	}
+	reverse_proxy league:8787
+}

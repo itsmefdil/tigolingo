@@ -252,7 +252,21 @@
     "tier6": "Chêne",
     "tier7": "Cèdre",
     "tier8": "Bosquet",
-    "tier9": "Forêt"
+    "tier9": "Forêt",
+    "onlineTitle": "Jouer avec de vrais apprenants",
+    "onlineDesc": "Rejoins un serveur de ligue en ligne. En attendant, tes rivaux sont simulés.",
+    "onlineOn": "Ligue en ligne",
+    "onlineOnDesc": "Tes rivaux sont de vrais apprenants. Tes XP sont envoyés après chaque leçon.",
+    "onlineLoading": "Connexion au serveur de la ligue…",
+    "onlineError": "Impossible de joindre le serveur de la ligue. Des rivaux simulés s'affichent pour l'instant.",
+    "onlineJoin": "Rejoindre",
+    "onlineLeave": "Quitter",
+    "onlineJoinTitle": "Rejoindre une ligue en ligne",
+    "onlinePrivacy": "Le serveur verra ton nom de profil ({{name}}), la langue de l'app et tes XP de chaque semaine. Rien d'autre ne quitte cet appareil.",
+    "onlineServer": "Adresse du serveur de la ligue",
+    "onlineBadUrl": "Cela ne ressemble pas à une adresse de serveur",
+    "onlineJoinFailed": "Impossible de rejoindre. Vérifie l'adresse et ta connexion.",
+    "onlineSettling": "Les résultats de la semaine dernière sont en cours de finalisation. Ta nouvelle ligue commence à 02:00 UTC ; les XP gagnés maintenant comptent quand même."
   },
   "shop": {
     "title": "Boutique",

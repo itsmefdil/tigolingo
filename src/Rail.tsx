@@ -58,7 +58,7 @@ export function Rail() {
           <button className="small link-btn" onClick={() => go("league")}>{t("league.all")}</button>
         </div>
         {league.rows.slice(0, 5).map((p, i) => (
-          <div className={`league-row ${p.me ? "me" : ""}`} key={p.n}>
+          <div className={`league-row ${p.me ? "me" : ""}`} key={p.k}>
             <span className={`league-rank ${i < 3 ? "top" : ""}`}>{i + 1}</span>
             <span className="avatar" style={{ width: 30, height: 30, fontSize: "var(--fs-13)", background: p.c }}>{p.n[0]}</span>
             <span className="league-name" style={{ fontSize: "var(--fs-15)" }}>{p.n}</span>

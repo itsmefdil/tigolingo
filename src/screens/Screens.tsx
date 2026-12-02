@@ -14,6 +14,8 @@ import { SpeakButton } from "../SpeakButton";
 import type { Item } from "../activities";
 import { msLeft, rivalXp, zones, PROMOTE, DEMOTE, TIERS } from "../league";
 import * as db from "../db";
+import { colorOf, normalizeUrl } from "../onlineLeague";
+import { DEFAULT_LEAGUE_URL, joinLeague, leaveLeague, syncLeague, useOnlineLeague } from "../onlineLeagueSync";
 import { dueToday } from "../srs";
 import { parseWords, toCsv, type CsvError } from "../wordsCsv";
 import { enterKey } from "../keys";
@@ -74,15 +76,51 @@ export function TutorSheet() {
   );
 }
 
-/** This week's standings: simulated rivals + the learner (weekly XP). */
+/** This week's standings: real players from the online league when joined and reachable, otherwise simulated rivals + the learner (weekly XP). */
 export function useLeague() {
   const { t } = useTranslation();
   const { s, profile } = useApp();
-  const l = s.league, now = Date.now();
-  const rows = (l?.rivals ?? []).map((r) => ({ n: r.n, c: r.c, xp: rivalXp(r, l!.week, now), me: false }))
-    .concat({ n: profile?.name ?? "", c: profile?.color ?? "#f5b014", xp: s.weekXp, me: true })
+  const o = useOnlineLeague(), now = Date.now();
+  const mine = o.profileId === profile?.id;
+  const online = mine && o.account ? (o.view ? "on" : o.error ? "error" : "loading") : "off";
+  const v = mine && o.account ? o.view : null;
+  if (v) {
+    const rows = v.standings.map((r) => ({ k: r.id, n: r.name, c: r.id === v.me.id ? profile?.color ?? "#f5b014" : colorOf(r.id), xp: r.xp, me: r.id === v.me.id }));
+    return { rows, tier: v.tier, ...v.zones, name: t(`league.tier${v.tier}`), left: Math.max(0, Date.parse(v.endsAt) - now), last: v.me.last ?? undefined, online: v.settling ? "settling" : online };
+  }
+  const l = s.league, tier = l?.tier ?? 0;
+  const rows = (l?.rivals ?? []).map((r) => ({ k: r.n, n: r.n, c: r.c, xp: rivalXp(r, l!.week, now), me: false }))
+    .concat({ k: "me", n: profile?.name ?? "", c: profile?.color ?? "#f5b014", xp: s.weekXp, me: true })
     .sort((a, b) => b.xp - a.xp || +b.me - +a.me); // ties go to the learner, as in rankOf
-  return { rows, name: t(`league.tier${l?.tier ?? 0}`), left: l ? Math.max(0, msLeft(l, now)) : 0, last: l?.last };
+  return { rows, tier, ...zones(tier), name: t(`league.tier${tier}`), left: l ? Math.max(0, msLeft(l, now)) : 0, last: l?.last, online };
+}
+
+/** Joining the online league: the server address, and what it will see. */
+function JoinLeagueSheet() {
+  const { t } = useTranslation();
+  const { s, profile, closeSheet, toast } = useApp();
+  const [url, setUrl] = useState(DEFAULT_LEAGUE_URL);
+  const [busy, setBusy] = useState(false);
+  const join = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const u = normalizeUrl(url);
+    if (!u || !profile) return toast(t("league.onlineBadUrl"));
+    setBusy(true);
+    try { await joinLeague(profile.id, u, profile.name, profile.ui_lang, s); closeSheet(); }
+    catch { toast(t("league.onlineJoinFailed")); }
+    finally { setBusy(false); }
+  };
+  return (
+    <form onSubmit={join} className="od-stack" style={{ "--od-gap": "var(--s-4)" } as React.CSSProperties}>
+      <h3>{t("league.onlineJoinTitle")}</h3>
+      <p className="muted small">{t("league.onlinePrivacy", { name: profile?.name })}</p>
+      <label className="od-field"><b>{t("league.onlineServer")}</b>
+        <input className="input" value={url} required autoFocus inputMode="url" autoComplete="url" placeholder="https://league.example.com" onChange={(e) => setUrl(e.target.value)} />
+      </label>
+      <button className="btn btn-primary btn-block" disabled={busy}>{t("league.onlineJoin")}</button>
+      <button type="button" className="btn btn-ghost btn-block" onClick={closeSheet}>{t("sheet.cancel")}</button>
+    </form>
+  );
 }
 
 export function useBuy() {
@@ -333,8 +371,8 @@ function TierRail({ tier }: { tier: number }) {
     const el = ref.current, cur = el?.querySelector<HTMLElement>(".tier.current");
     if (el && cur) el.scrollLeft = cur.offsetLeft - (el.clientWidth - cur.clientWidth) / 2;
   }, [tier]);
-  return (
-    <div className="od-rail tier-rail" ref={ref}>
+  return ( // focusable, so keyboard users can scroll it
+    <div className="od-rail tier-rail" ref={ref} tabIndex={0} role="group" aria-label={t("nav.league")}>
       {Array.from({ length: TIERS }, (_, i) => (
         <div key={i} className={`tier ${i < tier ? "passed" : i === tier ? "current" : "locked"}`} aria-current={i === tier ? "step" : undefined}>
           <span className="tier-badge"><Icon name={i > tier ? "lock" : "trophy"} size={i === tier ? 40 : 22} /></span>
@@ -347,14 +385,22 @@ function TierRail({ tier }: { tier: number }) {
 
 export function League() {
   const { t } = useTranslation();
-  const { toast, s, setS, enrollment } = useApp();
+  const { toast, s, setS, enrollment, profile, openSheet } = useApp();
   const start = useStartLesson();
   const playMadness = async () => enrollment && (await db.listWords(enrollment.id)).length >= MADNESS_MIN_WORDS
     ? start("practice-madness") : toast(t("practice.needWords", { count: MADNESS_MIN_WORDS }));
   const [, tick] = useState(0);
   useEffect(() => { const id = setInterval(() => { tick((n) => n + 1); setS((s) => (s.day === today() ? s : rollDay(s, today()))); }, 60_000); return () => clearInterval(id); }, [setS]); // rivals keep studying; a new week rolls while open
-  const { rows, name, left, last } = useLeague();
-  const { up, down } = zones(s.league?.tier ?? 0);
+  // Online: refresh on open and every minute while the screen is up (the stats ref is read fresh each time).
+  const stats = useRef(s); stats.current = s;
+  useEffect(() => {
+    if (!profile) return;
+    const pull = () => void syncLeague(profile.id, stats.current);
+    pull();
+    const id = setInterval(pull, 60_000);
+    return () => clearInterval(id);
+  }, [profile?.id]);
+  const { rows, name, left, last, tier, up, down, online } = useLeague();
   const days = Math.floor(left / 86_400_000), hours = Math.floor((left % 86_400_000) / 3_600_000);
   return (
     <>
@@ -363,20 +409,30 @@ export function League() {
         <span><b>{t(last === "up" ? "league.promoted" : "league.demoted", { name })}</b></span>
       </div>}
       <div className="card" style={{ marginTop: "var(--s-4)", textAlign: "center", padding: "var(--s-6)" }}>
-        <TierRail tier={s.league?.tier ?? 0} />
+        <TierRail tier={tier} />
         <h1 style={{ fontSize: "var(--fs-24)", fontWeight: 900, marginTop: "var(--s-3)" }}>{t("league.title", { name })}</h1>
         <p className="muted small">{t(!down ? "league.rulesSeed" : !up ? "league.rulesTop" : "league.rules", { up, down })}</p>
         <p style={{ marginTop: "var(--s-3)", fontWeight: 800, color: "var(--orange)" }}><Icon name="clock" /> {t("league.timeLeft", { days, hours })}</p>
       </div>
       <div className="card" style={{ marginTop: "var(--s-4)", padding: "var(--s-3)" }}>
         {rows.map((p, i) => (
-          <div className={`league-row ${p.me ? "me" : ""} ${up && i === up - 1 ? "cut-up" : down && i === rows.length - down - 1 ? "cut-down" : ""}`} key={p.n}>
+          <div className={`league-row ${p.me ? "me" : ""} ${up && i === up - 1 ? "cut-up" : down && i === rows.length - down - 1 ? "cut-down" : ""}`} key={p.k}>
             <span className={`league-rank ${i < 3 ? "top" : ""}`}>{i + 1}</span>
             <span className="avatar" style={{ background: p.c }} aria-hidden="true">{p.n[0]}</span>
             <span className="league-name">{p.n}</span>
             <span className="league-xp od-nowrap">{p.xp} XP</span>
           </div>
         ))}
+      </div>
+      <div className="card od-row" style={{ "--od-gap": "var(--s-4)", marginTop: "var(--s-4)" } as React.CSSProperties}>
+        <span style={iconBox("var(--sky)", "var(--blue-ink)")}><Icon name="users" /></span>
+        <span className="od-field od-fill" role="status">
+          <b>{t(online === "off" ? "league.onlineTitle" : "league.onlineOn")}</b>
+          <span className="muted small">{t(online === "off" ? "league.onlineDesc" : online === "error" ? "league.onlineError" : online === "loading" ? "league.onlineLoading" : online === "settling" ? "league.onlineSettling" : "league.onlineOnDesc")}</span>
+        </span>
+        {online === "off"
+          ? <button className="btn btn-blue" onClick={() => openSheet(<JoinLeagueSheet />)}>{t("league.onlineJoin")}</button>
+          : <button className="btn btn-ghost" onClick={() => profile && leaveLeague(profile.id)}>{t("league.onlineLeave")}</button>}
       </div>
       <h2 className="section-title">{t("league.matchSection")}</h2>
       <div className="card od-row" style={{ "--od-gap": "var(--s-4)" } as React.CSSProperties}>
@@ -814,14 +870,14 @@ export function Friends() {
 export function Notifications() {
   const { t } = useTranslation();
   const { s } = useApp();
-  const { rows, name, last } = useLeague();
+  const { rows, name, last, up } = useLeague();
   const ahead = useOtherProfiles().find((f) => f.weekXp > s.weekXp);
   const rank = rows.findIndex((r) => r.me) + 1;
   const items: { icon: IconName; title: string; desc: string }[] = [
     s.lastActive === today()
       ? { icon: "roots", title: t("notifications.streakSafe"), desc: t("notifications.streakSafeDesc", { count: s.streak }) }
       : { icon: "roots", title: t(s.streak ? "notifications.streakRisk" : "notifications.streakStart"), desc: t(s.streak ? "notifications.streakRiskDesc" : "notifications.streakStartDesc", { count: s.streak }) },
-    { icon: "trophy", title: t("notifications.league", { rank, name }), desc: !zones(s.league?.tier ?? 0).up ? t("notifications.leagueTop", { count: DEMOTE }) : t(rank <= PROMOTE ? "notifications.leagueUp" : "notifications.leagueChase", { count: PROMOTE }) },
+    { icon: "trophy", title: t("notifications.league", { rank, name }), desc: !up ? t("notifications.leagueTop", { count: DEMOTE }) : t(rank <= PROMOTE ? "notifications.leagueUp" : "notifications.leagueChase", { count: PROMOTE }) },
   ];
   if (last && last !== "stay") items.push({ icon: "trophy", title: t(last === "up" ? "league.promoted" : "league.demoted", { name }), desc: "" });
   if (ahead) items.push({ icon: "users", title: t("notifications.passed", { name: ahead.name }), desc: t("notifications.passedDesc", { name: ahead.name }) });

@@ -240,7 +240,21 @@
     "tier6": "Eiche",
     "tier7": "Zeder",
     "tier8": "Hain",
-    "tier9": "Wald"
+    "tier9": "Wald",
+    "onlineTitle": "Mit echten Lernenden spielen",
+    "onlineDesc": "Tritt einem Online-Liga-Server bei. Bis dahin sind deine Gegner simuliert.",
+    "onlineOn": "Online-Liga",
+    "onlineOnDesc": "Deine Gegner sind echte Lernende. Deine XP werden nach jeder Lektion gesendet.",
+    "onlineLoading": "Verbinde mit dem Liga-Server…",
+    "onlineError": "Der Liga-Server ist nicht erreichbar. Vorerst siehst du simulierte Gegner.",
+    "onlineJoin": "Beitreten",
+    "onlineLeave": "Verlassen",
+    "onlineJoinTitle": "Einer Online-Liga beitreten",
+    "onlinePrivacy": "Der Server sieht deinen Profilnamen ({{name}}), deine App-Sprache und deine XP pro Woche. Sonst verlässt nichts dieses Gerät.",
+    "onlineServer": "Adresse des Liga-Servers",
+    "onlineBadUrl": "Das sieht nicht nach einer Serveradresse aus",
+    "onlineJoinFailed": "Beitritt fehlgeschlagen. Prüfe die Adresse und deine Verbindung.",
+    "onlineSettling": "Die Ergebnisse der letzten Woche werden abgeschlossen. Deine neue Liga beginnt um 02:00 UTC; XP, die du jetzt sammelst, zählen trotzdem."
   },
   "shop": {
     "title": "Shop",

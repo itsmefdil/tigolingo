@@ -29,6 +29,19 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run build
       - run: bun run test
+      - run: bun run test:server
+
+  # The league server's image (deploy/league): it copies three files, so a moved or renamed one breaks it.
+  league-image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - run: docker build -f deploy/league/Dockerfile -t tigolingo-league:ci .
+      - name: Starts and answers /health
+        run: |
+          docker run -d --name league -p 127.0.0.1:8787:8787 tigolingo-league:ci
+          for i in $(seq 20); do curl -fs 127.0.0.1:8787/health && exit 0; sleep 1; done
+          docker logs league; exit 1
 
   e2e:
     runs-on: ubuntu-latest

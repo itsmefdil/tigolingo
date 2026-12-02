@@ -1,0 +1,5 @@
+# Only the three files the image needs.
+*
+!server/league.ts
+!server/main.ts
+!src/league.ts
