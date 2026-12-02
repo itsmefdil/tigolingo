@@ -373,10 +373,11 @@ pub fn run() {
             data::lock_remove, data::backups_list, data::backups_remove, data::copy_file, data::write_text, data::is_sqlite, data::install_db])
         .build(tauri::generate_context!())
         .expect("error while building tauri application")
-        .run(|app, event| match event {
+        // `_app`: only the macOS arm uses it, so other platforms would warn about an unused variable.
+        .run(|_app, event| match event {
             // Dock icon click brings a hidden window back.
             #[cfg(target_os = "macos")]
-            tauri::RunEvent::Reopen { has_visible_windows: false, .. } => show_main(app),
+            tauri::RunEvent::Reopen { has_visible_windows: false, .. } => show_main(_app),
             tauri::RunEvent::Exit => {
                 oauth::stop();
                 companion::stop();
