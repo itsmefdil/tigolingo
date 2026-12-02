@@ -1,5 +1,10 @@
 # Sprigo — Development and release
 
+> **Personal fork:** this fork has no releases of its own. The in-app updater is off (`UPDATES` in `src/Update.tsx`, empty
+> `plugins.updater.endpoints`, `createUpdaterArtifacts: false`), because upstream's releases would replace the fork's build.
+> The `tap` and `channel` workflows are removed. Build and install by hand: `bun run tauri build`, then the `.deb` from
+> `src-tauri/target/release/bundle/deb/`. The steps below describe upstream's flow.
+
 The repo is public, so GitHub Actions' macOS and Windows minutes are free and every build runs in CI. There are no local or Docker builds (see below).
 
 ## Flow
