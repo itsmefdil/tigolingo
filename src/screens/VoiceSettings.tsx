@@ -5,9 +5,10 @@ import { useApp } from "../store";
 import { getSetting, isCompanion, isTauri, isWeb, setSetting } from "../db";
 import { elevenVoice, getElevenKey, getLocalTtsKey, setLocalTtsKey, loadKokoro, loadPiper, localTts, sayWithEleven, sayWithLocal, setElevenKey, speak, speakingWith, TTS_KEY, ttsProvider, ttsSpeaks, useTtsPreparing, ACCENTS, SPEED, ttsAccent, ttsSpeed, type TtsProvider } from "../tts";
 import { ELEVEN_VOICES, LOCAL_TTS, type LocalTts } from "../ttsCloud";
+import { STT_SERVER, type SttServer } from "../sttCloud";
 import { Icon } from "../icons";
 import { HelpButton } from "../Help";
-import { deepgramTranscribe, downloadWhisper, getDeepgramKey, listen, pickWhisper, removeWhisper, resetSttReady, setDeepgramKey, sttProvider, sttReady, whisperModels, type Listener, type SttProvider, type WhisperModel } from "../stt";
+import { deepgramTranscribe, downloadWhisper, getDeepgramKey, getSttServerKey, serverTranscribe, setSttServerKey, sttServer, listen, pickWhisper, removeWhisper, resetSttReady, setDeepgramKey, sttProvider, sttReady, whisperModels, type Listener, type SttProvider, type WhisperModel } from "../stt";
 import { isNoise } from "../tutor";
 import { useLangName } from "./Profiles";
 import { wav16 } from "../wav";
@@ -296,7 +297,7 @@ export function SttRow() {
   const better = course && WHISPER_FOR[course.iso];
   return (
     <div className="od-row" style={gap("var(--s-4)")}>
-      <span className="od-field od-fill"><b>{t("settings.stt")}</b><span className="muted small">{t(v === "deepgram" ? "settings.sttDeepgram" : "settings.sttWhisper")}</span>
+      <span className="od-field od-fill"><b>{t("settings.stt")}</b><span className="muted small">{t(sttName(v))}</span>
         {v === "whisper" && better && model && model !== better &&
           <span className="small" style={{ color: "var(--orange)" }}>{t("voice.whisperFor", { lang: langName(course.iso), name: t(`voice.whisper${cap(better)}`) })}</span>}</span>
       <HelpButton topic="mic" />
@@ -308,8 +309,10 @@ export function SttRow() {
 const STT = [
   { p: "whisper", icon: "lock", color: "var(--green)" },
   { p: "deepgram", icon: "bolt", color: "var(--blue)" },
+  { p: "server", icon: "swap", color: "var(--purple)" },
 ] as const;
-const sttName = (p: SttProvider) => (p === "deepgram" ? "settings.sttDeepgram" : "settings.sttWhisper");
+const sttName = (p: SttProvider) => (p === "deepgram" ? "settings.sttDeepgram" : p === "server" ? "settings.sttServer" : "settings.sttWhisper");
+const sttAbout = (p: SttProvider) => (p === "deepgram" ? "Deepgram" : p === "server" ? "OpenRouter / 9router" : "Whisper");
 
 // Picking saves. Deepgram needs its key first: without one, picking it opens the key sheet; with one, the gear edits it.
 function SttSheet({ initial, onChange }: { initial: SttProvider; onChange: (v: SttProvider) => void }) {
@@ -317,12 +320,15 @@ function SttSheet({ initial, onChange }: { initial: SttProvider; onChange: (v: S
   const { toast, openSheet, closeSheet } = useApp();
   const [v, setV] = useState(initial);
   const [hasKey, setHasKey] = useState(false);
-  useEffect(() => { getDeepgramKey().then((k) => setHasKey(!!k)).catch(() => {}); }, []);
+  const [hasServer, setHasServer] = useState(false); // a speech server was set up once
+  useEffect(() => { getDeepgramKey().then((k) => setHasKey(!!k)).catch(() => {}); getSetting("stt.server").then((x) => setHasServer(!!x)); }, []);
   const back = () => openSheet(<SttSheet initial={v} onChange={onChange} />);
   const configure = () => openSheet(<DeepgramSheet onSaved={() => { onChange("deepgram"); openSheet(<SttSheet initial="deepgram" onChange={onChange} />); }} onCancel={back} />);
+  const configureServer = () => openSheet(<SttServerSheet onSaved={() => { onChange("server"); openSheet(<SttSheet initial="server" onChange={onChange} />); }} onCancel={back} />);
   const pick = async (next: SttProvider) => {
     if (next === v) return;
     if (next === "deepgram" && !hasKey) return configure();
+    if (next === "server" && !hasServer) return configureServer();
     await setSetting("stt", next);
     resetSttReady();
     setV(next); onChange(next);
@@ -339,8 +345,9 @@ function SttSheet({ initial, onChange }: { initial: SttProvider; onChange: (v: S
               <span className="od-field od-fill"><b>{t(sttName(p))}</b><span className="muted small">{t(`voice.${p}Good`)}</span></span>
             </button>
             {p === "deepgram" && hasKey && <button className="icon-btn" aria-label={t("voice.configure", { name: "Deepgram" })} onClick={configure}><Icon name="gear" /></button>}
+            {p === "server" && hasServer && <button className="icon-btn" aria-label={t("voice.configure", { name: t("settings.sttServer") })} onClick={configureServer}><Icon name="gear" /></button>}
             {p === "whisper" && !isWeb && <button className="icon-btn" aria-label={t("voice.configure", { name: "Whisper" })} onClick={() => openSheet(<WhisperSheet onBack={back} />)}><Icon name="gear" /></button>}
-            <InfoTip label={t("voice.about", { name: p === "deepgram" ? "Deepgram" : "Whisper" })}>{t(p === "deepgram" ? "voice.deepgramDesc" : "voice.whisperDesc")}</InfoTip>
+            <InfoTip label={t("voice.about", { name: sttAbout(p) })}>{t(`voice.${p}Desc`)}</InfoTip>
           </div>
         ))}
       </div>
@@ -449,7 +456,7 @@ function SttTrySheet({ provider, onBack }: { provider: SttProvider; onBack: () =
     let mic: Listener | undefined, gone = false;
     (async () => {
       // No recognizer still opens the mic, so the level bar shows the mic itself works.
-      if (!(await sttReady())) setErr(t(provider === "deepgram" ? "voice.noKey" : "voice.whisperMissing"));
+      if (!(await sttReady())) setErr(t(provider === "deepgram" ? "voice.noKey" : provider === "server" ? "voice.serverMissing" : "voice.whisperMissing"));
       const l = await listen(lang, {
         level: setLevel,
         speech: () => setSpeaking(true),
@@ -474,6 +481,63 @@ function SttTrySheet({ provider, onBack }: { provider: SttProvider; onBack: () =
       </div>
       {err && <p className="small" role="status" style={{ color: "var(--red)", overflowWrap: "anywhere" }}>{err}</p>}
       <button className="btn btn-ghost btn-block" onClick={onBack}>{t("voice.back")}</button>
+    </div>
+  );
+}
+
+/** A speech-to-text server (OpenRouter, 9router or any OpenAI-compatible one): address, model and optional key; test, then
+ *  save and switch speech recognition to it. */
+function SttServerSheet({ onSaved, onCancel }: { onSaved: () => void; onCancel: () => void }) {
+  const { t } = useTranslation();
+  const { toast } = useApp();
+  const [c, setC] = useState<SttServer>(STT_SERVER);
+  const [key, setKey] = useState("");
+  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { sttServer().then(setC); getSttServerKey().then((k) => setKey(k ?? "")).catch(() => {}); }, []);
+  const cfg = { baseURL: c.baseURL.trim(), model: c.model.trim() };
+  const ready = !!(cfg.baseURL && cfg.model);
+  const test = async () => {
+    setBusy(true); setStatus(null);
+    try {
+      await serverTranscribe(wav16(new Float32Array(16000)), "en", cfg, key.trim()); // 1 s of silence: only the connection is checked
+      setStatus({ ok: true, msg: t("voice.connected") });
+    } catch (e) { setStatus({ ok: false, msg: `${t("ai.connectFailed")}: ${e instanceof Error ? e.message : String(e)}` }); }
+    finally { setBusy(false); }
+  };
+  const save = async () => {
+    setBusy(true);
+    try {
+      await setSttServerKey(key.trim() || null);
+      await setSetting("stt.server", JSON.stringify(cfg));
+      await setSetting("stt", "server");
+      resetSttReady();
+      toast(t("voice.saved"));
+      onSaved();
+    } catch (e) { setStatus({ ok: false, msg: (e as Error).message }); setBusy(false); }
+  };
+  const field = (k: keyof SttServer, label: string) => (
+    <label className="od-field"><b>{label}</b>
+      <input className="input" spellCheck={false} value={c[k]} placeholder={STT_SERVER[k]} onChange={(e) => setC({ ...c, [k]: e.target.value })} />
+    </label>
+  );
+  return (
+    <div className="od-stack" style={sheet}>
+      <h3 className="od-center">{t("settings.sttServer")}</h3>
+      <p className="small">{t("voice.serverDesc")}</p>
+      {field("baseURL", t("voice.localUrl"))}
+      {field("model", t("voice.localModel"))}
+      <label className="od-field"><b>{t("voice.localKey")}</b>
+        <input className="input" type="password" autoComplete="off" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} />
+      </label>
+      {status && <p className="small" role="status" style={{ color: status.ok ? "var(--green)" : "var(--red)", overflowWrap: "anywhere" }}>{status.msg}</p>}
+      <div className="od-stack sheet-actions" style={gap("var(--s-3)")}>
+        <div className="od-row" style={gap("var(--s-3)")}>
+          <button className="btn btn-ghost" disabled={busy || !ready} onClick={test}>{t("ai.test")}</button>
+          <button className="btn btn-primary od-fill" disabled={busy || !ready} onClick={save}>{t("ai.save")}</button>
+        </div>
+        <button className="btn btn-ghost btn-block" onClick={onCancel}>{t("sheet.cancel")}</button>
+      </div>
     </div>
   );
 }
