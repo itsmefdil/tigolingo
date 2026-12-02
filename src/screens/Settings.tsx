@@ -14,7 +14,7 @@ import { monthOf, summarize, type UsageMonth, type UsageRow } from "../usage";
 import { setCompanion, tailscaleStatus, type TailscaleStatus } from "../companion";
 import { CourseFlag, CourseSheet, NATIVE, ProfileForm, useLangName } from "./Profiles";
 import { notifyAllowed } from "../notify";
-import { betaOn, findUpdate, UpdateSheet } from "../Update";
+import { betaOn, findUpdate, UpdateSheet, UPDATES } from "../Update";
 import { DataRow } from "./DataSettings";
 import { InfoTip, SttRow, TtsRow } from "./VoiceSettings";
 import { Icon, type IconName } from "../icons";
@@ -468,9 +468,9 @@ function VersionRow() {
     <div className="od-row" style={gap("var(--s-4)")}>
       <b className="od-fill">{t("update.version", { version })}</b>
       <InfoTip label={t("voice.about", { name: t("update.section") })}>{t("update.desc")}</InfoTip>
-      <button className="btn btn-ghost" disabled={busy} onClick={check}>{t("update.check")}</button>
+      {UPDATES && <button className="btn btn-ghost" disabled={busy} onClick={check}>{t("update.check")}</button>}
     </div>
-    {beta !== null && <ToggleRow k="betaUpdates" initial={beta} onChange={(on) => setSetting("update.beta", on ? "1" : null)} />}
+    {UPDATES && beta !== null && <ToggleRow k="betaUpdates" initial={beta} onChange={(on) => setSetting("update.beta", on ? "1" : null)} />}
     </>
   );
 }

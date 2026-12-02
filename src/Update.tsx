@@ -7,13 +7,16 @@ import { useApp } from "./store";
 import { cleanNotes } from "./releaseNotes";
 
 const REPO = "ozerozdas/sprigo";
+/** Off in this personal fork: the releases above are upstream's, so updating would replace the fork's build with
+ *  upstream's, and its release notes describe upstream's versions. Builds are installed by hand (`tauri build`). */
+export const UPDATES = false;
 // The boot screen for data from a newer version can't read settings, so it checks the stable channel.
 export const betaOn = async () => (await getSetting("update.beta").catch(() => null)) === "1";
 
 /** The newer release, or null (also offline, in the browser preview, or before the first release exists).
  *  Beta testers (#41) check the `updater-beta` channel in Rust (check_beta), which also carries stable releases. */
 export async function findUpdate(): Promise<Update | null> {
-  if (!isTauri) return null;
+  if (!isTauri || !UPDATES) return null;
   try {
     const u = await import("@tauri-apps/plugin-updater");
     if (!(await betaOn())) return await u.check();
@@ -27,6 +30,7 @@ export async function whatsNew(): Promise<{ version: string; notes: string } | n
   if (!isTauri) return null;
   const version = await (await import("@tauri-apps/api/app")).getVersion(), seen = await getSetting("app.version");
   if (seen === version) return null;
+  if (!UPDATES) { await setSetting("app.version", version); return null; }
   // Installs from before this check have no "app.version" yet: having a profile means it was an update.
   if (!seen && !(await listProfiles()).length) { await setSetting("app.version", version); return null; }
   try {
