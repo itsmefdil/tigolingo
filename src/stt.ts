@@ -199,7 +199,15 @@ const STRICT = { ...VAD, threshold: VAD.threshold * 3, startMs: 300 };
 
 /** Hands-free listening (tutor call): the voice detector cuts the mic stream into utterances and each one is transcribed.
  *  With `native` each utterance also gets its speech signals (SPR-25), measured here so the phone companion gets them too. */
-export async function listen(lang: string, on: { utterance: (text: string, m?: Utterance) => void; speech?: () => void; level?: (rms: number) => void; error?: (e: Error) => void }, native?: string): Promise<Listener> {
+/** How much of a loud stretch the speech detector hears before `speech` fires (barge-in, "hearing you"): long enough to
+ *  tell a voice from a door, a fan or traffic, short enough that cutting in still feels immediate. */
+export const CONFIRM_MS = 600;
+
+/** The loudness detector finds loud stretches; the speech detector (Silero, src-tauri) then decides which are a voice.
+ *  `speech`: a voice was confirmed (after CONFIRM_MS, or at the end of a shorter one). `end`: a voice ended and is being
+ *  transcribed (before `utterance`). `noise`: a loud stretch that was not a voice, dropped without transcribing.
+ *  Where there is no speech detector (browser preview, phone, model missing) every loud stretch counts as a voice. */
+export async function listen(lang: string, on: { utterance: (text: string, m?: Utterance) => void; speech?: () => void; end?: () => void; noise?: () => void; level?: (rms: number) => void; error?: (e: Error) => void }, native?: string): Promise<Listener> {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: { ideal: 1 }, echoCancellation: true, noiseSuppression: true } });
   const ctx = new AudioContext();
   void ctx.resume().catch(() => {}); // created after an await, so it may start suspended
@@ -209,7 +217,9 @@ export async function listen(lang: string, on: { utterance: (text: string, m?: U
   // When the mic re-opened after the tutor spoke; the first utterance after it gets the reply latency.
   // ponytail: measured from resume(), which TutorCall delays 400 ms past the tutor's last word, so it reads ~400 ms short.
   let armed: number | null = null, latency: number | null = null;
+  let take = 0, confirmed = false, asked = false; // the loud stretch, whether it was confirmed as a voice, and asked about
   const reset = () => { v = VAD_IDLE; pre = []; chunks = []; };
+  const at16k = (parts: Float32Array[]) => resample(dcRemoved(concat(parts)), ctx.sampleRate);
   proc.onaudioprocess = (ev) => {
     if (paused) return;
     const d = new Float32Array(ev.inputBuffer.getChannelData(0));
@@ -217,19 +227,32 @@ export async function listen(lang: string, on: { utterance: (text: string, m?: U
     on.level?.(r);
     [v, e] = vadStep(v, r, (d.length / ctx.sampleRate) * 1000, strict ? STRICT : VAD);
     if (e === "start") {
-      chunks = [...pre]; on.speech?.();
+      chunks = [...pre]; take++; confirmed = asked = false;
       latency = armed === null ? null : Math.max(0, performance.now() - armed - VAD.startMs); armed = null;
     }
     if (v.speaking || e === "end") chunks.push(d);
     else { pre.push(d); if (pre.length > 3) pre.shift(); } // ~250 ms before the detector fired, so the first syllable is kept
+    // Long enough to judge: is this loud stretch a voice? Only then may it cut the tutor off.
+    if (v.speaking && !asked && v.length >= CONFIRM_MS) {
+      asked = true;
+      const mine = take;
+      void speechSpan(at16k(chunks)).then((s) => { if (s !== null && mine === take && v.speaking && !paused && !stopped && !confirmed) { confirmed = true; on.speech?.(); } });
+    }
     if (e !== "end") return;
     mark("vad");
-    const all = dcRemoved(concat(chunks)), rate = ctx.sampleRate, timing = { latencyMs: latency };
+    const all = dcRemoved(concat(chunks)), rate = ctx.sampleRate, timing = { latencyMs: latency }, x16 = resample(all, rate), was = confirmed;
     reset();
-    transcribeSamples(all, rate, lang).then(
-      (x) => { mark("stt"); if (!stopped) on.utterance(x.trim(), native ? speechMetrics(all, rate, x, timing, native, lang) : undefined); }, // empty too: the caller re-arms its silence timer
-      (x) => { if (!stopped) on.error?.(x instanceof Error ? x : new Error(String(x))); }, // Tauri invoke rejects with strings
-    );
+    void speechSpan(x16).then((span) => {
+      if (stopped) return;
+      if (span === null) { on.noise?.(); return; } // not a voice: nothing to transcribe or answer
+      if (!was) on.speech?.(); // a short one, judged only now
+      on.end?.();
+      // Only the voice and a margin go to the recognizer (smaller upload, no noise around it to turn into words).
+      return transcribeSamples(cutTo(x16, 16000, span ?? null), 16000, lang).then(
+        (x) => { mark("stt"); if (!stopped) on.utterance(x.trim(), native ? speechMetrics(all, rate, x, timing, native, lang) : undefined); }, // empty too: the caller re-arms its silence timer
+        (x) => { if (!stopped) on.error?.(x instanceof Error ? x : new Error(String(x))); }, // Tauri invoke rejects with strings
+      );
+    });
   };
   src.connect(proc);
   proc.connect(ctx.destination);

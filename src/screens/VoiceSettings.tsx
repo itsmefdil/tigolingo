@@ -460,6 +460,7 @@ function SttTrySheet({ provider, onBack }: { provider: SttProvider; onBack: () =
       const l = await listen(lang, {
         level: setLevel,
         speech: () => setSpeaking(true),
+        noise: () => { setSpeaking(false); setHeard((h) => [...h, `(${t("tutor.noise")})`]); },
         utterance: (x) => { setSpeaking(false); if (!isNoise(x)) setHeard((h) => [...h, x]); },
         error: (e) => { setSpeaking(false); setErr(e.message); },
       });

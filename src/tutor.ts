@@ -112,6 +112,10 @@ export function silenceDelay(last: TutorReply | null, nudges: number): number | 
   return last.say.trim().endsWith("?") ? SILENCE_S : null;
 }
 
+/** Events whose reply is dropped when the learner speaks before it is heard (TutorCall `stale`): a reply written before
+ *  that input would answer an older moment ("sorry" answered a turn late). Practice events change the screen, so they stay. */
+export const supersedable = (e: TutorEvent) => e.kind === "user_said" || e.kind === "user_typed" || e.kind === "silence" || e.kind === "start" || e.kind === "mic" || e.kind === "cam";
+
 /** Learner input queued while the tutor was busy, as one event; null when there is none. */
 export function mergeInput(queue: TutorEvent[]): TutorEvent | null {
   const said = queue.flatMap((e) => (e.kind === "user_said" || e.kind === "user_typed" ? [e] : []));
@@ -129,7 +133,9 @@ export const currentUnit = (level: CourseLevel, done: Set<string>) =>
 
 // ---- Fillers (SPR-16): a short sound while a slow reply is still on its way ----
 
-export const FILLER_MS = 1500; // first sentence usually comes in 0.5–0.9 s (SPR-14); a filler before that would only delay it
+// First sentence usually comes in 0.5–0.9 s (SPR-14). At 1.5 s, with cloud speech recognition and a cloud model, a filler
+// played on most turns, and the reply then waited for it to finish: only a really slow reply gets one now.
+export const FILLER_MS = 3000;
 const FILLERS: Record<string, string[]> = {
   en: ["Hmm…", "Let me see…", "Okay…"], tr: ["Hmm…", "Bir bakayım…", "Peki…"], de: ["Hmm…", "Mal sehen…", "Also…"],
   fr: ["Hmm…", "Voyons…", "Bon…"], es: ["Mmm…", "A ver…", "Bueno…"], it: ["Mmm…", "Vediamo…", "Allora…"], pt: ["Hmm…", "Deixa ver…", "Bem…"],

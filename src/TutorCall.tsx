@@ -7,7 +7,7 @@ import { useApp } from "./store";
 import { biomeVars } from "./biomes";
 import { mark } from "./latency";
 import { sfx } from "./Lesson";
-import { speak, speakingWith, stopSpeaking } from "./tts";
+import { prefetch, speak, speakingWith, stopSpeaking, ttsFetches } from "./tts";
 import { listen, sttReady, type Listener } from "./stt";
 import { FREE_CONTEXT, RECENT, baselineOf, learnerState, nextHint, summarize, type LearnerState, type Utterance } from "./speech";
 import { Face, type FaceState } from "./face/Face";
@@ -16,7 +16,7 @@ import { type Character, type CharacterId } from "./characters";
 import { judge, learnerFacts, loadPractice, rememberSession, tutorTurn } from "./lessons";
 import { inlineName, remembersLearner } from "./tutors";
 import { warmUp } from "./ai";
-import { FILLER_MS, NOTES_MAX, currentUnit, filler, isNoise, mergeInput, partialSay, sentences, silenceDelay, spokenText, type TutorEvent, type TutorMsg, type TutorReply } from "./tutor";
+import { FILLER_MS, NOTES_MAX, currentUnit, filler, isNoise, mergeInput, supersedable, partialSay, sentences, silenceDelay, spokenText, type TutorEvent, type TutorMsg, type TutorReply } from "./tutor";
 import { recordSession, today, xpMult } from "./progress";
 import * as db from "./db";
 import { PracticePanel } from "./PracticePanel";
@@ -31,6 +31,9 @@ type Call = {
   hist: TutorMsg[]; notes: string; last: TutorReply | null; queue: TutorEvent[]; fixes: string[];
   nudges: number; // silence events since the learner last said something
   fills: number; // fillers played, so each turn picks the next one
+  filled: boolean; // the last turn had a filler: never two turns in a row
+  cur: TutorEvent | null; heard: boolean; // the event being answered; its reply has started to be spoken
+  stale: boolean; // the learner spoke again before that reply was heard: it is dropped and the input answered together
   running: boolean; over: boolean; opened: boolean; micOn: boolean; failed: TutorEvent | null;
   cut: (() => void) | null; // stops the reply being spoken, when the learner talks over it (SPR-17)
   speaking: boolean; micStarting: boolean; camStarting: boolean; // the tutor is talking; a device start is in flight
@@ -48,10 +51,20 @@ export function TutorCall({ who, ch }: { who: CharacterId; ch: Character }) {
   const unit = levelDef ? currentUnit(levelDef, done) : undefined;
   usePrewarm(lang, ch.gender);
   useEffect(warmUp, []);
+  const tutorVoice = useMemo(() => ({ gender: ch.gender, kokoro: ch.kokoroVoice }), [ch]);
+  // A speech server or ElevenLabs makes each line in one request: replies are then played a sentence at a time, each one
+  // fetched as soon as it streams in, while the one before is still playing. The fillers are fetched once, up front.
+  const fetches = useRef(false);
+  useEffect(() => {
+    ttsFetches(lang, tutorVoice).then((f) => {
+      fetches.current = f;
+      if (f) for (let i = 0; i < 3; i++) void prefetch(filler(lang, i), lang, tutorVoice);
+    }).catch(() => {});
+  }, [lang, tutorVoice]);
   const about = useMemo(() => (profile ? learnerFacts(profile.id) : Promise.resolve([])), [profile?.id]); // loaded once per call
   const usual = useMemo(() => (profile ? db.speechBaseline(profile.id).catch(() => null) : Promise.resolve(null)), [profile?.id]);
 
-  const c = useRef<Call>({ hist: [], notes: "", last: null, queue: [], fixes: [], nudges: 0, fills: 0, running: false, over: false, opened: false, micOn: false, failed: null, cut: null, speaking: false, micStarting: false, camStarting: false, pr: null, pending: null, pxp: 0, judging: false, speech: [], silences: 0, mood: { state: "neutral", turns: 0 } }).current;
+  const c = useRef<Call>({ hist: [], notes: "", last: null, queue: [], fixes: [], nudges: 0, fills: 0, filled: false, cur: null, heard: false, stale: false, running: false, over: false, opened: false, micOn: false, failed: null, cut: null, speaking: false, micStarting: false, camStarting: false, pr: null, pending: null, pxp: 0, judging: false, speech: [], silences: 0, mood: { state: "neutral", turns: 0 } }).current;
   const mic = useRef<Listener | null>(null);
   const cam = useRef<MediaStream | null>(null);
   const ring = useRef<HTMLElement>(null);
@@ -67,6 +80,7 @@ export function TutorCall({ who, ch }: { who: CharacterId; ch: Character }) {
   const [err, setErr] = useState("");
   const [showTr, setShowTr] = useState(false);
   const [micOn, setMicOn] = useState(false);
+  const [heard, setHeard] = useState<"idle" | "hearing" | "writing" | "noise">("idle"); // talking / being transcribed / a sound that was not a voice
   const [micBlock, setMicBlock] = useState<string | null>(null); // i18n key: why the mic can't be used
   const [camOn, setCamOn] = useState(false);
   const [camOk, setCamOk] = useState(true);
@@ -101,7 +115,7 @@ export function TutorCall({ who, ch }: { who: CharacterId; ch: Character }) {
     let fired = false;
     const go = (at = performance.now()) => { if (!fired) { fired = true; setEngine(speakingWith() ?? ""); started?.(at); } };
     c.speaking = true; mic.current?.pause(s.bargeIn); setTalking(true); // the mic would hear the tutor; with barge-in it only listens harder
-    try { await speak(line, lang, { gender: ch.gender, kokoro: ch.kokoroVoice }, go); } catch { /* the caption still shows it */ }
+    try { await speak(line, lang, tutorVoice, go); } catch { /* the caption still shows it */ }
     finally {
       go();
       c.speaking = false; setTalking(false);
@@ -126,11 +140,15 @@ export function TutorCall({ who, ch }: { who: CharacterId; ch: Character }) {
       c.hist = c.hist.map((m, i) => (i === at ? { ...m, text: `${m.text} ${piece}` } : m)); setMsgs(c.hist);
     };
     const drain = async () => {
-      while (q.length && !c.over && !cut) { const piece = q.splice(0).join(" "); await voice(piece, (t) => caption(piece, t)); }
+      while (q.length && !c.over && !cut) {
+        // One sentence at a time when they were fetched ahead (the prefetched audio is per sentence); else what came meanwhile as one piece.
+        const piece = fetches.current ? q.shift()! : q.splice(0).join(" ");
+        await voice(piece, (t) => caption(piece, t));
+      }
       busy = null;
     };
     return {
-      add: (line: string) => { if (cut) return; q.push(line); busy ??= drain(); },
+      add: (line: string) => { if (cut) return; if (fetches.current) void prefetch(line, lang, tutorVoice); q.push(line); busy ??= drain(); },
       filler: (line: string) => { if (!busy && at < 0 && !cut) busy = voice(line).then(drain); },
       end: () => busy ?? Promise.resolve(),
     };
@@ -145,24 +163,31 @@ export function TutorCall({ who, ch }: { who: CharacterId; ch: Character }) {
     setThinking(true); setErr("");
     const sp = speaker();
     let n = 0; // sentences handed to the speaker
+    c.cur = e; c.heard = false; c.stale = false;
     const onText = (raw: string) => {
-      if (c.over) return false;
+      if (c.over || c.stale) return false;
       const p = partialSay(raw), got = sentences(p.text, p.closed);
-      for (; n < got.length; n++) { if (!n) mark("say"); sp.add(got[n]); }
+      for (; n < got.length; n++) { if (!n) { mark("say"); c.heard = true; } sp.add(got[n]); }
       if (n) clearTimeout(slow);
       return n > 0;
     };
     const waiting = e.kind === "user_said" || e.kind === "user_typed" || e.kind === "practice_answer"; // the learner expects an answer
-    const slow = waiting ? setTimeout(() => sp.filler(filler(lang, c.fills++)), FILLER_MS) : undefined;
+    const fill = waiting && !c.filled;
+    c.filled = false;
+    const slow = fill ? setTimeout(() => { if (c.stale) return; c.filled = true; sp.filler(filler(lang, c.fills++)); }, FILLER_MS) : undefined;
+    /** Dropped because the learner spoke again first: their earlier input goes back in the queue, to be answered with the new. */
+    const drop = () => { if (e.kind === "user_said" || e.kind === "user_typed") c.queue.unshift(e); c.stale = false; setThinking(false); return true; };
     try {
       const facts = await about;
       const said = c.speech.filter((u) => u.words > 0);
       const mood = nextHint(c.mood, learnerState(said, (await usual) ?? baselineOf(said.slice(0, -RECENT))));
       c.mood = mood.prev;
+      if (c.stale) return drop();
       mark("req");
       const r = await tutorTurn({ course, level: enrollment.level, native: profile.native_lang, about: facts, coach: mood.hint }, ch, unit, c.hist, c.notes, e, describePractice(c.pr, topics), onText);
       mark("llm");
       if (c.over) return true;
+      if (c.stale && !c.heard) return drop();
       c.notes = r.notes.slice(0, NOTES_MAX); c.last = r; c.failed = null;
       if (r.correction.trim()) c.fixes.push(r.correction.trim());
       sentences(r.say, true).slice(n).forEach(sp.add); // the tail, or all of it if `say` came last
@@ -186,7 +211,7 @@ export function TutorCall({ who, ch }: { who: CharacterId; ch: Character }) {
       c.failed = e; setErr((x as Error).message); setThinking(false);
       return false;
     } finally {
-      clearTimeout(slow); c.cut = null;
+      clearTimeout(slow); c.cut = null; c.cur = null; c.stale = false;
     }
   };
 
@@ -201,7 +226,11 @@ export function TutorCall({ who, ch }: { who: CharacterId; ch: Character }) {
   const fire = (e: TutorEvent) => {
     if (c.over) return;
     if (!c.running) return void run(e);
-    if (e.kind === "user_said" || e.kind === "user_typed") c.queue.push(e);
+    if (e.kind === "user_said" || e.kind === "user_typed") {
+      c.queue.push(e);
+      // Nothing of the reply has been heard yet: it was written without this input, so it is dropped (see `drop` in step).
+      if (c.cur && !c.heard && supersedable(c.cur)) c.stale = true;
+    }
     else if (e.kind.startsWith("practice_")) c.pending = e; // ponytail: only the latest practice event waits; the screen already shows the rest
     // silence and toggles while busy are dropped
   };
@@ -273,13 +302,20 @@ export function TutorCall({ who, ch }: { who: CharacterId; ch: Character }) {
     c.micStarting = true;
     try {
       const m = await listen(lang, {
-        utterance: (x, m) => { if (m) c.speech.push(m); input("user_said", x); },
+        utterance: (x, m) => { setHeard("idle"); if (m) c.speech.push(m); input("user_said", x); },
+        end: () => setHeard("writing"),
+        // A door, a fan, traffic: not answered, not sent to the recognizer, and it doesn't drop a reply being written.
+        noise: () => {
+          setHeard("noise"); setTimeout(() => setHeard((h) => (h === "noise" ? "idle" : h)), 1500);
+          if (!c.running) armSilence();
+        },
         speech: () => {
+          setHeard("hearing");
           clearSilence(); // the learner started talking: no nudge mid-sentence
           if (c.speaking && s.bargeIn) { c.cut?.(); stopSpeaking(); } // ...over the tutor: the tutor stops (SPR-17)
         },
         level: (r) => ring.current?.style.setProperty("--level", String(Math.min(1, r * 10))),
-        error: (x) => { toast(x.message); if (!c.running) armSilence(); },
+        error: (x) => { setHeard("idle"); toast(x.message); if (!c.running) armSilence(); },
       }, s.speechOn ? profile?.native_lang : undefined); // voice analysis off: nothing measured, saved or adapted to
       if (c.over) return void m.stop();
       if (c.speaking) m.pause(s.bargeIn); // turned on mid-speech: the tutor's voice would be heard
@@ -290,7 +326,7 @@ export function TutorCall({ who, ch }: { who: CharacterId; ch: Character }) {
     finally { c.micStarting = false; }
   };
   const micStop = () => {
-    c.micOn = false; setMicOn(false); clearSilence();
+    c.micOn = false; setMicOn(false); setHeard("idle"); clearSilence();
     ring.current?.style.setProperty("--level", "0");
     const m = mic.current; mic.current = null;
     return m?.stop();
@@ -380,6 +416,12 @@ export function TutorCall({ who, ch }: { who: CharacterId; ch: Character }) {
             ? <video className="call-video" autoPlay muted playsInline ref={(el) => { if (el && el.srcObject !== cam.current) el.srcObject = cam.current; }} />
             : profile && <Avatar p={profile} size={96} />}
           {profile && <b className="call-name">{profile.name}</b>}
+          {/* The mic's level (the --level this pane gets from the mic, no re-render), and what happens to what was said. */}
+          {micOn && <div className={`call-level ${heard}`} role="status">
+            <Icon name="mic" />
+            <span className="call-level-track" aria-hidden="true"><span className="call-level-fill" /></span>
+            {heard !== "idle" && <small>{t(heard === "hearing" ? "voice.hearing" : heard === "noise" ? "tutor.noise" : "tutor.writing")}</small>}
+          </div>}
           {captions && lastMine && <div className="call-transcript" lang={lang}><p className="call-line">{spokenText(lastMine)}</p></div>}
         </section>
         {drawer && <section className="call-drawer" aria-label={t("tutor.message")}>

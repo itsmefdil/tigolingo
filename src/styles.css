@@ -649,6 +649,15 @@ html[data-theme="dark"] .face .scene{filter:brightness(.6) saturate(.8)}
 .call-pane.tutor .face,.rp-face .face,.tutor-pick .face{position:absolute;inset:0;width:auto;height:auto;border-radius:0}
 .call-pane.me{box-shadow:inset 0 0 0 calc(var(--level,0) * 6px) var(--green);transition:box-shadow .08s linear}
 .call-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+/* Mic level under the learner (TutorCall): --level comes from the mic on .call-pane.me. */
+.call-level{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:var(--s-3);padding:var(--s-2) var(--s-3);border-radius:var(--r-pill);background:rgb(0 0 0 / .45);color:#fff;font-size:var(--fs-13);font-weight:800}
+.call-level svg{width:16px;height:16px;flex:none}
+.call-level-track{flex:1;height:6px;border-radius:var(--r-pill);background:rgb(255 255 255 / .25);overflow:hidden}
+.call-level-fill{display:block;height:100%;width:calc(var(--level,0) * 100%);background:var(--green);border-radius:inherit;transition:width .08s linear}
+.call-level.writing .call-level-fill{background:var(--blue)}
+.call-level.noise .call-level-fill{background:var(--text-faint)}
+.call-level small{flex:none;white-space:nowrap}
+.call-level ~ .call-transcript{bottom:56px} /* captions sit above the level bar */
 .call-name{position:absolute;top:12px;left:12px;padding:var(--s-2) var(--s-3);border-radius:var(--r-pill);background:rgb(0 0 0 / .45);color:#fff;font-size:var(--fs-15)}
 .call-fix{position:absolute;top:12px;right:12px;max-width:60%;padding:var(--s-3) var(--s-4);border-radius:var(--r);background:var(--gold-tint);color:var(--gold-dark);text-align:left}
 html[data-theme="dark"]:not([data-contrast="high"]) .call-fix{color:var(--gold)} /* 5.93:1 on dark gold-tint */

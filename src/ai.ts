@@ -9,6 +9,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { z } from "zod";
 import { isTauri, isCompanion, addAiUsage, getSetting, setSetting } from "./db";
 import { retry, withBackup } from "./retry";
+import { isOpenRouter } from "./openrouter";
 import type { AiFeature } from "./usage";
 
 export type ProviderId = "ollama" | "lmstudio" | "openai" | "anthropic" | "gemini" | "openrouter";
@@ -75,13 +76,16 @@ function model(c: AiConfig, key: string | null): LanguageModel {
     // Ollama and LM Studio both speak the OpenAI chat API with json_schema structured output.
     case "ollama": return createOpenAICompatible({ name: "ollama", baseURL: `${baseURL}/v1`, fetch: http, supportsStructuredOutputs: true }).chatModel(c.model);
     case "lmstudio": return createOpenAICompatible({ name: "lmstudio", baseURL, fetch: http, supportsStructuredOutputs: true }).chatModel(c.model);
-    case "openai": return createOpenAI({ apiKey, baseURL, fetch: http })(c.model);
+    // OpenRouter set up as "OpenAI" with its base URL: the OpenRouter path below, so thinking is off (src/openrouter.ts).
+    case "openai": return isOpenRouter(baseURL) ? openrouterModel(baseURL, apiKey, c.model) : createOpenAI({ apiKey, baseURL, fetch: http })(c.model);
     case "anthropic": return createAnthropic({ apiKey, baseURL, fetch: http, headers: { "anthropic-dangerous-direct-browser-access": "true" } })(c.model);
     case "gemini": return createGoogle({ apiKey, baseURL, fetch: http })(c.model);
     // Compatible, not createOpenAI: that one may use the Responses API, which OpenRouter's chat models don't all speak.
-    case "openrouter": return createOpenAICompatible({ name: "openrouter", baseURL, apiKey, fetch: openrouterFetch, supportsStructuredOutputs: true }).chatModel(c.model);
+    case "openrouter": return openrouterModel(baseURL, apiKey, c.model);
   }
 }
+const openrouterModel = (baseURL: string, apiKey: string, id: string) =>
+  createOpenAICompatible({ name: "openrouter", baseURL, apiKey, fetch: openrouterFetch, supportsStructuredOutputs: true }).chatModel(id);
 
 /** Model ids offered by the provider; throws with the server's message when unreachable/unauthorized. */
 export async function listModels(c: AiConfig, key: string | null): Promise<string[]> {
