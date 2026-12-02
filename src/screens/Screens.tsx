@@ -16,7 +16,8 @@ import { msLeft, rivalXp, zones, PROMOTE, DEMOTE, TIERS } from "../league";
 import * as db from "../db";
 import { dueToday } from "../srs";
 import { parseWords, toCsv, type CsvError } from "../wordsCsv";
-import { LISTEN_MIN_WORDS, MADNESS_MIN_WORDS } from "../activities";
+import { enterKey } from "../keys";
+import { LISTEN_MIN_WORDS, MADNESS_MIN_WORDS, joinWords, spaceless } from "../activities";
 import { DOUBLE_XP_MS, rollDay, today } from "../progress";
 import { LEGEND_PRICE, unitGrammar } from "../lessons";
 import { CHARACTERS, talkId, type BuiltinId, type Character, type CharacterId } from "../characters";
@@ -216,7 +217,7 @@ export function Practice() {
             {words.map((w) => {
               const col = w.strength >= 4 ? "var(--green)" : w.strength >= 2 ? "var(--gold)" : "var(--red)";
               return (
-                <button className="word-chip" key={w.word} onClick={() => openSheet(<WordSheet word={w} example={exampleFor(w.word, cached)} lang={course?.iso ?? "en"} />)} aria-label={t("practice.wordAria", { word: w.word, meaning: w.translation, strength: w.strength })}>
+                <button className="word-chip" key={w.word} onClick={() => openSheet(<WordSheet word={w} example={exampleFor(w.word, cached, course?.iso)} lang={course?.iso ?? "en"} />)} aria-label={t("practice.wordAria", { word: w.word, meaning: w.translation, strength: w.strength })}>
                   <span>{w.word}</span>
                   <span className="strength" aria-hidden="true"><i style={{ width: `${(w.strength / 5) * 100}%`, background: col }} /></span>
                 </button>
@@ -230,12 +231,14 @@ export function Practice() {
 }
 
 /** A sentence from the learner's cached lessons that uses `word` (whole word, case-insensitive); the shortest wins. */
-export function exampleFor(word: string, items: Item[]): { text: string; translation?: string } | undefined {
-  const re = new RegExp(`(^|[^\\p{L}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\p{L}])`, "iu");
+export function exampleFor(word: string, items: Item[], lang?: string): { text: string; translation?: string } | undefined {
+  const w = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // Japanese has no spaces: a word is found anywhere in a sentence, and any sentence longer than the word counts.
+  const re = spaceless(lang) ? new RegExp(w, "u") : new RegExp(`(^|[^\\p{L}])${w}($|[^\\p{L}])`, "iu");
   const all: { text: string; translation?: string }[] = items.flatMap((it) => it.kind === "speak" ? [{ text: it.phrase, translation: it.translation }]
-    : it.kind === "bank" ? [{ text: it.answer.join(" ") }] : it.kind === "input" && !it.cells ? [{ text: it.answer }] : []);
+    : it.kind === "bank" ? [{ text: joinWords(it.answer, lang) }] : it.kind === "input" && !it.cells ? [{ text: it.answer }] : []);
   // ponytail: a sentence, not the bare word; prefer ones with a translation, then the shortest.
-  return all.filter((x) => x.text.trim().includes(" ") && re.test(x.text))
+  return all.filter((x) => (spaceless(lang) ? x.text.trim().length > word.length + 1 : x.text.trim().includes(" ")) && re.test(x.text))
     .sort((a, b) => Number(!a.translation) - Number(!b.translation) || a.text.length - b.text.length)[0];
 }
 
@@ -590,7 +593,7 @@ function TopicSheet({ who, voice }: { who: CharacterId; voice: boolean }) {
       <label className="od-field" style={{ "--od-gap": "var(--s-3)" } as React.CSSProperties}>
         <b>{t("roleplay.ownTopic")}</b>
         <input className="input" value={own} maxLength={120} placeholder={t("roleplay.ownTopicPlaceholder")}
-          onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && own.trim()) go({ free: own.trim() }); }} />
+          onChange={(e) => setOwn(e.target.value)} onKeyDown={(e) => { if (enterKey(e) && own.trim()) go({ free: own.trim() }); }} />
       </label>
       <button className="btn btn-blue btn-block" disabled={!own.trim()} onClick={() => go({ free: own.trim() })}>{t("roleplay.start")}</button>
       <button className="btn btn-ghost btn-block" onClick={closeSheet}>{t("sheet.cancel")}</button>
@@ -640,12 +643,12 @@ function RehearseSheet() {
       <label className="od-field" style={field}>
         <b>{t("roleplay.briefWho")}</b>
         <input className="input" value={who} maxLength={80} autoFocus placeholder={t("roleplay.briefWhoPlaceholder")}
-          onChange={(e) => setWho(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") go(false); }} />
+          onChange={(e) => setWho(e.target.value)} onKeyDown={(e) => { if (enterKey(e)) go(false); }} />
       </label>
       <label className="od-field" style={field}>
         <b>{t("roleplay.briefAbout")}</b>
         <input className="input" value={about} maxLength={120} placeholder={t("roleplay.briefAboutPlaceholder")}
-          onChange={(e) => setAbout(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") go(false); }} />
+          onChange={(e) => setAbout(e.target.value)} onKeyDown={(e) => { if (enterKey(e)) go(false); }} />
       </label>
       <div className="od-field" style={field}>
         <b id="rh-formality">{t("roleplay.briefFormality")}</b>
@@ -725,7 +728,7 @@ function DrillsSheet() {
       {!(pick === "ladder" && rung === 3) && <label className="od-field" style={{ "--od-gap": "var(--s-3)" } as React.CSSProperties}>
         <b>{t("practice.drillTopic")}</b>
         <input className="input" value={topic} maxLength={120} placeholder={t("practice.drillTopicPlaceholder")}
-          onChange={(e) => setTopic(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") go(); }} />
+          onChange={(e) => setTopic(e.target.value)} onKeyDown={(e) => { if (enterKey(e)) go(); }} />
       </label>}
       <CastPicker value={cast} onChange={setCast} />
       {pick !== "ladder" && !s.speechOn && <p className="muted small">{t(pick === "432" ? "practice.needAnalysis" : pick === "structure" ? "practice.needAnalysisStructure" : "practice.needAnalysisPlanning")}</p>}

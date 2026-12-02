@@ -5,31 +5,36 @@ import { useApp } from "./store";
 import * as db from "./db";
 import { lessonWord } from "./lessons";
 import { tokens, type Lookup } from "./lookup";
-import { normalize } from "./activities";
+import { normalize, spaceless } from "./activities";
+import { Furigana, Ruby } from "./Furigana";
+import { rubyParts } from "./furigana";
+import { useJaTokens } from "./japanese";
 import { SpeakButton } from "./SpeakButton";
 import { Icon } from "./icons";
 
 /** Target-language text whose words open their meaning on tap (#28); words in the learner's list are marked (#27).
  *  `off` while the text would give away a graded answer. */
 export function Words({ text, lang, off, missed }: { text: string; lang: string; off?: boolean; missed?: string[] }) {
-  const { enrollment } = useApp();
+  const { enrollment, s } = useApp();
   const [at, setAt] = useState<{ word: string; el: HTMLElement } | null>(null);
   const [known, setKnown] = useState<Set<string>>(new Set());
   // ponytail: single words only; a saved phrase ("buenos días") isn't marked inside a sentence
   useEffect(() => {
     if (enrollment && !off) db.knownWords(enrollment.id).then((ws) => setKnown(new Set(ws.map((w) => w.toLocaleLowerCase(lang)))));
   }, [enrollment?.id, lang, off, at]); // `at`: a word added from the card shows up once it closes
-  if (off) return <>{text}</>;
+  // Japanese has no spaces: its words (and their readings) come from the tokenizer; until it is ready, Intl.Segmenter's.
+  const ja = useJaTokens(text, lang, !off);
+  if (off) return <Furigana text={text} lang={lang} />;
   const open = (e: React.SyntheticEvent<HTMLElement>, word: string) => { e.stopPropagation(); e.preventDefault(); setAt({ word, el: e.currentTarget }); };
-  const tks = tokens(text, lang), miss = [...missed ?? []], marked = tks.map(() => false);
+  const tks: { text: string; word: boolean; reading?: string }[] = ja ? ja.map((x) => ({ text: x.surface, word: x.word, reading: x.reading })) : tokens(text, lang), miss = [...missed ?? []], marked = tks.map(() => false);
   // speechMisses words → tokens; a token like "2.99" normalizes to several words. ponytail: repeats mark their last copies, the transcript can't say which copy was said
-  for (let i = tks.length - 1; i >= 0; i--) if (tks[i].word) for (const w of normalize(tks[i].text, lang).split(" ")) {
+  for (let i = tks.length - 1; i >= 0; i--) if (tks[i].word) for (const w of spaceless(lang) ? [...normalize(tks[i].text, lang)] : normalize(tks[i].text, lang).split(" ")) {
     const k = miss.indexOf(w); if (k >= 0) { miss.splice(k, 1); marked[i] = true; }
   }
   return <>
     {tks.map((tk, i) => tk.word
       ? <span key={i} className={`tap-word${known.has(tk.text.toLocaleLowerCase(lang)) ? " known" : ""}${marked[i] ? " missed" : ""}`} role="button" tabIndex={0} onClick={(e) => open(e, tk.text)}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") open(e, tk.text); }}>{tk.text}</span>
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") open(e, tk.text); }}>{s.furiganaOn && tk.reading ? <Ruby parts={rubyParts(tk.text, tk.reading)} /> : tk.text}</span>
       : tk.text)}
     {at && <WordCard word={at.word} sentence={text} lang={lang} anchor={at.el} onClose={() => setAt(null)} />}
   </>;

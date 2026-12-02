@@ -570,6 +570,8 @@
     "soundDesc": "Hangjelzés helyes és helytelen válasznál",
     "speaking": "Beszédgyakorlatok",
     "speakingDesc": "Mikrofont használó feladatok",
+    "furigana": "Furigana",
+    "furiganaDesc": "Japán: a kiejtés kis kanával minden kandzsi fölött",
     "bargeIn": "A tanár félbeszakítása",
     "bargeInDesc": "Élő órán beleszólhatsz a tanár szavába, hogy félbeszakítsd. Kapcsold ki, ha a tanár magától elhallgat, mert a mikrofon hallja a hangszórókat.",
     "memory": "Emlékezz rám",

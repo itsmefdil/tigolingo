@@ -846,3 +846,7 @@ html[data-theme="dark"] .garden-hero{background:var(--btd)}
 .grammar-unit summary svg{width:18px;height:18px;color:var(--text-faint);transition:transform .2s}
 .grammar-unit[open] summary svg{transform:rotate(180deg)}
 .grammar-unit[open] > .od-stack{padding-bottom:var(--s-5)}
+
+/* Furigana (Japanese): the reading in small kana above a kanji run. */
+ruby { ruby-position: over; }
+rt { font-size: 0.5em; font-weight: 700; letter-spacing: 0; opacity: 0.75; }

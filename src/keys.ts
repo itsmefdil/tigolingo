@@ -68,3 +68,8 @@ export function bankMatch(bank: string[], used: number[], typed: string): number
 /** Keys typed into a text field belong to the field, not to the shortcuts. */
 export const inField = (t: EventTarget | null) =>
   !!(t as Element | null)?.closest?.("input, textarea, [contenteditable]");
+
+type ImeEvt = { key: string; keyCode?: number; isComposing?: boolean; nativeEvent?: { isComposing?: boolean } };
+/** Enter that sends a text field, not the one that confirms an IME conversion (かんじ → 漢字). WebKit sends that Enter
+ *  after the composition has ended, marked only by keyCode 229. */
+export const enterKey = (e: ImeEvt) => e.key === "Enter" && !(e.nativeEvent?.isComposing ?? e.isComposing) && e.keyCode !== 229;

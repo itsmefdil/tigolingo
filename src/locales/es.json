@@ -598,6 +598,8 @@
     "soundDesc": "Sonidos de acierto y error",
     "speaking": "Ejercicios orales",
     "speakingDesc": "Ejercicios que usan el micrófono",
+    "furigana": "Furigana",
+    "furiganaDesc": "Japonés: mostrar la lectura en kana pequeños sobre cada kanji",
     "bargeIn": "Interrumpir al tutor",
     "bargeInDesc": "En la clase en vivo puedes hablar mientras el tutor habla para interrumpirlo. Desactívalo si el tutor se calla solo porque el micrófono oye los altavoces.",
     "memory": "Recuérdame",

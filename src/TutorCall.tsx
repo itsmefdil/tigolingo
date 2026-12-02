@@ -268,7 +268,7 @@ export function TutorCall({ who, ch }: { who: CharacterId; ch: Character }) {
     if (it.kind === "bank" && needsJudge(it, given, lang) && course && profile) {
       c.judging = true;
       // A failed AI call is not a wrong answer: nothing is graded, the learner just answers again.
-      try { judged = (await judge({ course, level: prTopic.current?.level ?? enrollment?.level ?? "A1", native: profile.native_lang }, it.prompt, expected(it), given)).correct; }
+      try { judged = (await judge({ course, level: prTopic.current?.level ?? enrollment?.level ?? "A1", native: profile.native_lang }, it.prompt, expected(it, lang), given)).correct; }
       catch (e) { console.warn("judge", e); toast(t("lesson.checkFailed")); return; }
       finally { c.judging = false; }
       if (c.pr !== st) return; // the panel moved on meanwhile

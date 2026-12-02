@@ -7,6 +7,9 @@ const host = process.env.TAURI_DEV_HOST;
 // https://vite.dev/config/
 export default defineConfig(() => ({
   plugins: [react()],
+  // kuromoji (src/ja.worker.ts) needs Node's `path` for path.join; the browser gets a one-function stand-in. Applies in
+  // dev pre-bundling and worker builds too. Piper's emscripten code also requires "path", but only when it runs on Node.
+  resolve: { alias: [{ find: /^path$/, replacement: new URL("./src/shims/path.ts", import.meta.url).pathname }] },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //

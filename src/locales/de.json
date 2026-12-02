@@ -570,6 +570,8 @@
     "soundDesc": "Töne für richtige und falsche Antworten",
     "speaking": "Sprechübungen",
     "speakingDesc": "Übungen, die das Mikrofon nutzen",
+    "furigana": "Furigana",
+    "furiganaDesc": "Japanisch: die Lesung in kleinen Kana über jedem Kanji zeigen",
     "bargeIn": "Den Tutor unterbrechen",
     "bargeInDesc": "Im Live-Unterricht kannst du einfach dazwischenreden. Schalte es aus, wenn der Tutor von selbst verstummt, weil das Mikrofon die Lautsprecher hört.",
     "memory": "Erinnere dich an mich",

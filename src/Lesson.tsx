@@ -4,7 +4,7 @@ import { Icon } from "./icons";
 import { useApp } from "./store";
 import { useBuy } from "./screens/Screens";
 import * as db from "./db";
-import { SPEECH_PASS, hideAnswer, listenItems, madnessItems, matchesAnswer, normalize, sameWords, speakItems, speechMisses, speechScore, type Item } from "./activities";
+import { SPEECH_PASS, hideAnswer, joinWords, listenItems, madnessItems, matchesAnswer, normalize, sameWords, speakItems, speechMisses, speechScore, type Item } from "./activities";
 import { MicButton } from "./Mic";
 import { answerLang } from "./evalRules";
 import { sttReady } from "./stt";
@@ -12,12 +12,13 @@ import { routed } from "./audioDevices";
 import { dueToday } from "./srs";
 import { prewarm, speak, SPEED } from "./tts";
 import { Words } from "./Words";
+import { Furigana } from "./Furigana";
 import { SpeakButton } from "./SpeakButton";
 import { levelLabel } from "./course";
 import { LEGEND_PASS, UNIT_TEST_PASS, unitTestOf, appeal, examLevel, explain, grammarDrill, judge, legendStep, loadConjugation, loadLesson, prefetchNext, stepContext, type Base } from "./lessons";
 import { recordSession, tally, today, xpMult, type Graded } from "./progress";
 import { acceptAppeal } from "./appeal";
-import { bankMatch, inField, keyAction, type KeyAction, type KeyState } from "./keys";
+import { bankMatch, enterKey, inField, keyAction, type KeyAction, type KeyState } from "./keys";
 
 /** Opens a lesson, or the out-of-hearts sheet (design behaviour). Steps need an AI provider (DECISIONS C6). */
 export function useStartLesson() {
@@ -238,7 +239,7 @@ export function Lesson({ id }: { id: string }) {
     if (it.kind === "choice") return grade(sel === it.answer, it.options[it.answer], sel === null ? "" : it.options[sel]);
     if (it.kind !== "bank" && it.kind !== "input") return;
     // Tiles too: "A nevem Anna" and "Anna a nevem" are both right, and the model gives only one order.
-    const [given, expected] = it.kind === "bank" ? [bankSel.map((j) => it.bank[j]).join(" "), it.answer.join(" ")] : [text, it.answer];
+    const [given, expected] = it.kind === "bank" ? [joinWords(bankSel.map((j) => it.bank[j]), lang), joinWords(it.answer, lang)] : [text, it.answer];
     if (it.kind === "bank" ? normalize(given, lang) === normalize(expected, lang) : matchesAnswer(text, it, lang)) return grade(true, expected, given);
     if (!ctx || (it.kind === "bank" && !sameWords(given, expected, lang))) return grade(false, expected, given); // other tiles: wrong, no AI needed
     setChecking(true); // C4: string match failed, let the AI judge meaning
@@ -396,7 +397,7 @@ export function Lesson({ id }: { id: string }) {
   );
   else if (it.kind === "choice") body = (
     <>
-      <h2 className="ex-title">{it.prompt}</h2>
+      <h2 className="ex-title"><Furigana text={it.prompt} lang={lang} /></h2>
       {it.listen && listenBtn(it.listen)}
       {it.context && (it.big
         ? <div aria-hidden="true" style={{ fontSize: 72, textAlign: "center", margin: "var(--s-3) 0 var(--s-5)" }}>{it.context}</div>
@@ -411,7 +412,7 @@ export function Lesson({ id }: { id: string }) {
               picked.current = sel;
               setSel(oi);
             }} onDoubleClick={() => { if (finePointer() && !fb && picked.current === oi) void check(); }}>
-              <span className="opt-num">{oi + 1}</span><span>{o}</span>
+              <span className="opt-num">{oi + 1}</span><span><Furigana text={o} lang={lang} /></span>
             </button>
           );
         })}
@@ -421,27 +422,27 @@ export function Lesson({ id }: { id: string }) {
   );
   else if (it.kind === "bank") body = (
     <>
-      <h2 className="ex-title">{hideAnswer(it.prompt, it.answer.join(" "))}</h2>
+      <h2 className="ex-title"><Furigana text={hideAnswer(it.prompt, it.answer.join(" "))} lang={lang} /></h2>
       <div className="bank-area">
-        {bankSel.map((j) => <button className="tok" key={j} disabled={!!fb} onClick={() => setBankSel(bankSel.filter((x) => x !== j))}>{it.bank[j]}</button>)}
+        {bankSel.map((j) => <button className="tok" key={j} disabled={!!fb} onClick={() => setBankSel(bankSel.filter((x) => x !== j))}><Furigana text={it.bank[j]} lang={lang} /></button>)}
       </div>
       {typed && <p className="bank-typed" aria-live="polite">{typed}</p>}
       <div className="bank">
         {it.bank.map((w, j) => (
-          <button className={`tok ${bankSel.includes(j) ? "used" : j === hit ? "sel" : ""}`} key={j} disabled={!!fb} onClick={() => setBankSel([...bankSel, j])}>{w}</button>
+          <button className={`tok ${bankSel.includes(j) ? "used" : j === hit ? "sel" : ""}`} key={j} disabled={!!fb} onClick={() => setBankSel([...bankSel, j])}><Furigana text={w} lang={lang} /></button>
         ))}
       </div>
     </>
   );
   else if (it.kind === "input") body = (
     <>
-      <h2 className="ex-title">{it.prompt}</h2>
+      <h2 className="ex-title"><Furigana text={it.prompt} lang={lang} /></h2>
       {it.listen && listenBtn(it.listen)}
       {it.cells ? <div className="card ctx-cells">{it.cells.map((c, n) => <span key={n}>{c}<small className="muted">{t(`conjugate.cells.${n}`)}</small></span>)}</div>
-        : it.context && <div className="card" style={{ fontWeight: 700, fontSize: "var(--fs-20)", marginBottom: "var(--s-5)" }}>{it.context}</div>}
+        : it.context && <div className="card" style={{ fontWeight: 700, fontSize: "var(--fs-20)", marginBottom: "var(--s-5)" }}><Furigana text={it.context} lang={lang} /></div>}
       <textarea key={i} className="input" rows={3} value={text} disabled={!!fb || checking} autoFocus aria-label={t("lesson.yourAnswer")} placeholder={t("lesson.typeHere")}
         style={{ width: "100%", resize: "none", fontSize: "var(--fs-20)" }}
-        onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); if (canCheck) check(); } }} />
+        onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (enterKey(e) && !e.shiftKey) { e.preventDefault(); if (canCheck) check(); } }} />
       {speakOk && profile && <MicButton item={i} lang={answerLang(it, lang, profile.native_lang)} disabled={!!fb || checking}
         onText={(said) => { if (said.trim()) setText((x) => [x.trim(), said.trim()].filter(Boolean).join(" ")); }} />}
     </>
@@ -456,7 +457,7 @@ export function Lesson({ id }: { id: string }) {
               const cls = matched.done.includes(v) ? "correct" : matched.wrong.includes(v) ? "wrong" : matched.left === v ? "sel" : "";
               const n = (side === "l" ? vi : matchCols!.l.length + vi) + 1;
               return <button key={v} className={`opt ${cls}`} disabled={matched.done.includes(v) || !!fb} onClick={() => pickMatch(side, v)}>
-                {matchCols!.l.length + matchCols!.r.length <= 10 && <span className="opt-num">{n % 10}</span>}<span>{v}</span></button>;
+                {matchCols!.l.length + matchCols!.r.length <= 10 && <span className="opt-num">{n % 10}</span>}<span><Furigana text={v} lang={lang} /></span></button>;
             })}
           </div>
         ))}

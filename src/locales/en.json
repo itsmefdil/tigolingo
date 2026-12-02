@@ -570,6 +570,8 @@
     "soundDesc": "Correct/incorrect feedback sounds",
     "speaking": "Speaking exercises",
     "speakingDesc": "Exercises that use the microphone",
+    "furigana": "Furigana",
+    "furiganaDesc": "Japanese: show the reading in small kana above each kanji",
     "bargeIn": "Cut in on the tutor",
     "bargeInDesc": "Talk over the tutor in a live lesson to interrupt. Turn off if the tutor stops on their own because the mic hears the speakers.",
     "memory": "Remember me",
