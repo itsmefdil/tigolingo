@@ -10,7 +10,7 @@ import { BookmarkButton } from "../BookmarkButton";
 import { AiSheet } from "./Settings";
 import { LiveButton } from "./Screens";
 import { BIOMES, biomeScene, biomeVars } from "../biomes";
-import { buildPath, checkpointId, levelsOf, unitRef, type Cefr, type PathNode, type PathUnit } from "../course";
+import { buildPath, checkpointId, levelLabel, levelsOf, unitRef, type Cefr, type PathNode, type PathUnit } from "../course";
 import { cachedTitleTranslations, missingTitles, translateTitles } from "../titleTranslations";
 import { searchCourse, type Guidebook, type SearchHit, type SearchKind } from "../search";
 import * as db from "../db";
@@ -66,7 +66,7 @@ const ICON: Record<PathNode["kind"], Record<PathNode["state"], IconName>> = {
 
 function UnitSection({ u, level, subs, native }: { u: PathUnit; level: Cefr; subs: Record<string, string>; native?: string }) {
   const { t } = useTranslation();
-  const { s, setS, completeStep, openSheet, closeSheet, legendary, ai, toast } = useApp();
+  const { s, setS, completeStep, openSheet, closeSheet, legendary, ai, toast, course } = useApp();
   const start = useStartLesson();
   // Mastery costs a shop ticket, else LEGEND_PRICE gems (charged only when the lesson can actually start).
   const startLegend = (id: string) => {
@@ -98,7 +98,7 @@ function UnitSection({ u, level, subs, native }: { u: PathUnit; level: Cefr; sub
     <section className={`unit${later ? " later" : ""}`} aria-label={u.title} data-unit={u.id}>
       <div className="unit-head">
         <div className="uh-row">
-          <div><span className="uh-kicker">{t("learn.kicker", { level, unit: u.index })}</span><h2>{u.title}</h2>
+          <div><span className="uh-kicker">{t("learn.kicker", { level: levelLabel(course, level), unit: u.index })}</span><h2>{u.title}</h2>
             {subs[u.title] && <p className="unit-sub" lang={native}>{subs[u.title]}</p>}</div>
           <div className="od-row" style={{ "--od-gap": "var(--s-3)" } as React.CSSProperties}>
             <BookmarkButton kind="unit" target={unitRef(level, u.id)} title={u.title} />
@@ -202,7 +202,7 @@ function LevelSheet() {
           setViewLevel(l); closeSheet();
         }}>
           <span className="biome-thumb" aria-hidden="true" dangerouslySetInnerHTML={{ __html: biomeScene(l, 80) }} />
-          <span className="od-field od-fill"><b>{l} · {name(l)}</b>
+          <span className="od-field od-fill"><b>{levelLabel(course, l)} · {name(l)}</b>
             <span className="muted small">{t(`biome.${BIOMES[l].id}`)} · {t(i < cur ? "learn.levelDone" : i === cur ? "learn.levelCurrent" : "learn.levelLocked")}</span></span>
           <Icon name={i < cur ? "check" : i === cur ? "star" : "lock"} />
         </button>
@@ -232,7 +232,7 @@ function LevelCard({ level, remaining, total }: { level: Cefr; remaining: number
       <div className="biome-band" aria-hidden="true" dangerouslySetInnerHTML={{ __html: biomeScene(level, 70) }} />
       <h3 style={{ fontWeight: 900, fontSize: "var(--fs-20)" }}>{title}</h3>
       <div className="progress-track" style={{ margin: "var(--s-4) 0 var(--s-4)" }}><div className="progress-fill green" style={{ width: `${((total - remaining) / total) * 100}%` }} /></div>
-      {hasExam && remaining > 0 && <button className="btn btn-ghost btn-block" onClick={() => start(`${level}:test`)}>{t("learn.skipLevel", { level })}</button>}
+      {hasExam && remaining > 0 && <button className="btn btn-ghost btn-block" onClick={() => start(`${level}:test`)}>{t("learn.skipLevel", { level: levelLabel(course, level) })}</button>}
     </div>
   );
 }
@@ -311,7 +311,7 @@ function SearchBox({ levelName, subs, native }: { levelName: (l: Cefr) => string
   const levels = levelsOf(course);
   const future = (h: SearchHit) => levels.indexOf(h.level) > levels.indexOf(enrollment.level);
   const open = (h: SearchHit) => {
-    if (future(h)) return toast(t("learn.finishFirst", { level: enrollment.level }));
+    if (future(h)) return toast(t("learn.finishFirst", { level: levelName(enrollment.level) }));
     setQ("");
     if (h.kind === "guide") return openSheet(<GuideSheet unitId={h.unitId} level={h.level} />);
     setViewLevel(h.level);
@@ -332,7 +332,7 @@ function SearchBox({ levelName, subs, native }: { levelName: (l: Cefr) => string
               <b>{h.text}</b>
               {h.translation && <span className="unit-sub" lang={native}>{h.translation}</span>}
               <span className="muted small">
-                {h.unitTitle} · {h.level} · {levelName(h.level)} · {t(`search.${h.kind}`)}{future(h) ? ` · ${t("grammar.later")}` : ""}
+                {h.unitTitle} · {levelLabel(course, h.level)} · {levelName(h.level)} · {t(`search.${h.kind}`)}{future(h) ? ` · ${t("grammar.later")}` : ""}
               </span>
               {h.note && <span className="small">{h.note}</span>}
             </span>
@@ -403,7 +403,7 @@ export function Learn() {
       {setup}{errors}
       <SearchBox levelName={levelName} subs={shown} native={native} />
       <button className="btn btn-ghost" style={{ marginTop: "var(--s-6)" }} onClick={() => openSheet(<LevelSheet />)} aria-haspopup="dialog">
-        {level} · {levelName(level)} <Icon name="down" />
+        {levelLabel(course, level)} · {levelName(level)} <Icon name="down" />
       </button>
       {level === enrollment.level && <LevelCard level={level} remaining={remaining} total={total} />}
       <div className="path-stack" style={biomeVars(level)}>

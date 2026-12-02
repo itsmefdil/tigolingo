@@ -5,7 +5,7 @@ import { generate, generatePlain, generateStream } from "./ai";
 import { applyMemoryOps, cachedGuides, enrollmentProfile, getCached, listMemories, listMistakes, markMemoriesUsed, memoryOn, putCached } from "./db";
 import { REGISTRY, givesAway, langEn, lessonPrompt, mistakeLine, lessonSchema, plannedActivities, checkPrompt, checkSchema, rejected, reviewSystem, shuffleAnswer, solvePrompt, solveSchema, solveSystem, systemPrompt, toItems, type Item, type LessonContext, isEchoCorrection } from "./activities";
 import { CHAT_MAX_TURNS, CHAT_MIN_TURNS, FREE_GOAL, type Character } from "./characters";
-import { CEFR, guideId, levelsOf, storyId, type Course, type CourseLevel, type Cefr } from "./course";
+import { CEFR, guideId, levelsOf, levelText, storyId, type Course, type CourseLevel, type Cefr } from "./course";
 import { looseTutor, tutorPrompt, tutorSchema, tutorSystem, type TutorEvent, type TutorMsg } from "./tutor";
 import { cleanOps, looseMemory, memoryPrompt, memorySchema, memorySystem, pickMemories, type MemorySource } from "./memory";
 import { practiceId, practicePrompt, practiceSchema, toPracticeSet, type PracticeSet } from "./practice";
@@ -276,7 +276,7 @@ export async function chatTurn(c: Base & { about?: string[] }, ch: Character, to
   const free = topic.goal.startsWith(FREE_GOAL);
   const sent = history.filter((m) => m.from === "me").length;
   const name = inlineName(ch);
-  const intro = `in a roleplay inside a language-learning app. The learner is a native ${native} speaker learning ${c.course.name} at CEFR level ${c.level}.`;
+  const intro = `in a roleplay inside a language-learning app. The learner is a native ${native} speaker learning ${c.course.name} at level ${levelText(c.course, c.level)}.`;
   const system = [
     // A custom tutor's name is a data block, so it follows the sentence; history and prompts below use the plain name.
     ch.custom ? `You are a character ${intro}\n${nameInPrompt(ch)}` : `You are ${name} ${intro}`,
@@ -285,7 +285,7 @@ export async function chatTurn(c: Base & { about?: string[] }, ch: Character, to
       ? `${personaInPrompt(ch, "Your personality: ")} The learner picked the topic, so this is a casual chat between two people, not a scene from your job. Keep your personality and manner, but never bring up your work, customers, place or tasks unless the learner does. Topic: ${goalInPrompt(ch, topic.goal.slice(FREE_GOAL.length))}.`
       : `${personaInPrompt(ch)} The learner's goal: ${goalInPrompt(ch, topic.goal)}.`,
     c.about?.length ? `You have talked with this learner before and remember: ${c.about.join(" ")} Where it fits the chat, ask about one of these or link the topic to it, one thing at a time; never list what you know.` : "",
-    `Stay in character. \`reply\`: ${c.course.name} only, 1–2 short sentences suited to ${c.level}, in your own manner. Always ${c.course.name}, even when the learner or the goal is written in another language. \`translation\`: translate the complete reply into ${native}; do not repeat the ${c.course.name} text.`,
+    `Stay in character. \`reply\`: ${c.course.name} only, 1–2 short sentences suited to ${levelText(c.course, c.level)}, in your own manner. Always ${c.course.name}, even when the learner or the goal is written in another language. \`translation\`: translate the complete reply into ${native}; do not repeat the ${c.course.name} text.`,
     free
       ? "Keep the chat going: react to what the learner just said and ask one follow-up question about the topic or their experience with it."
       : `Pace the scene so it lasts about ${CHAT_MIN_TURNS}–${CHAT_MAX_TURNS} learner messages: one small step per turn, with realistic details to sort out (names, dates, preferences, a small complication) and a question the learner has to answer. Never solve several steps at once.`,
@@ -351,7 +351,7 @@ export async function loadGuide(enrollmentId: number, c: Base, unit: Unit): Prom
   if (cached) return cached;
   const g = await generate(guideSchema, systemPrompt(c), [
     `Write a study guide for the unit "${unit.title}".`,
-    `vocabulary: one entry per word, in this order: ${unitWords(unit).join(", ")}. \`translation\` in the learner's language; \`example\` a short ${c.level} sentence using it, with \`example_translation\`.`,
+    `vocabulary: one entry per word, in this order: ${unitWords(unit).join(", ")}. \`translation\` in the learner's language; \`example\` a short ${levelText(c.course, c.level)} sentence using it, with \`example_translation\`.`,
     `grammar: one entry per pattern, in this order: ${unitGrammar(unit).join(" | ")}. \`explanation\`: 1–2 plain sentences in the learner's language; \`example\`: one target-language sentence.`,
   ].join("\n"), "guide");
   await putCached(enrollmentId, key, g);
@@ -373,7 +373,7 @@ export function lessonWord(enrollmentId: number, c: Base, word: string, sentence
       const r = await generate(lookupSchema, systemPrompt(c), [
         `The learner tapped the word "${word}" in: "${sentence}".`,
         `lemma: its dictionary form. translation: its meaning in this sentence, in ${langEn(c.native)}, 1–4 words. pos: its part of speech, in ${langEn(c.native)}.`,
-        `example: a short new ${c.level} sentence using it, with example_translation.`,
+        `example: a short new ${levelText(c.course, c.level)} sentence using it, with example_translation.`,
       ].join("\n"), "lookup");
       await putCached(enrollmentId, key, r);
       return r;
@@ -390,7 +390,7 @@ export function lessonWord(enrollmentId: number, c: Base, word: string, sentence
 export function tutorTurn(c: Base & { about?: string[]; coach?: string }, ch: Character, unit: Unit, history: TutorMsg[], notes: string, event: TutorEvent, screen = "",
   onText?: (raw: string) => boolean) {
   const system = tutorSystem({
-    name: ch.name, persona: ch.persona, target: c.course.name, native: langEn(c.native), level: c.level,
+    name: ch.name, persona: ch.persona, target: c.course.name, native: langEn(c.native), level: levelText(c.course, c.level),
     unit: unit.title, words: unitWords(unit), grammar: unitGrammar(unit), about: c.about ?? [], custom: ch.custom,
   });
   const prompt = tutorPrompt(inlineName(ch), history, notes, event, screen, c.coach);

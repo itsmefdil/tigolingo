@@ -507,7 +507,7 @@ export function Settings() {
               <span style={{ fontSize: "var(--fs-24)" }}>{course && <CourseFlag c={course} />}</span>
               <span className="od-field od-fill"><b>{course ? langName(course.iso) : "—"}</b>
                 <span className="muted small">{t("settings.courseDesc", {
-                  level: enrollment && t(`levels.${enrollment.level}`, { defaultValue: course?.levels[enrollment.level]?.title ?? enrollment.level }),
+                  level: enrollment && [course?.levels[enrollment.level]?.label, t(`levels.${enrollment.level}`, { defaultValue: course?.levels[enrollment.level]?.title ?? enrollment.level })].filter(Boolean).join(" · "),
                   native: langName(profile!.native_lang),
                 })}</span></span>
               <button className="btn btn-ghost" onClick={() => openSheet(<CourseSheet />)}>{t("settings.change")}</button>

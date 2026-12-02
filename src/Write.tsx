@@ -12,7 +12,7 @@ import { sttReady } from "./stt";
 import { checkWriting, loadWritingTask } from "./lessons";
 import { recordSession, today, xpMult } from "./progress";
 import { segments, toMistakes, writeId, type Feedback, type WritingTask } from "./writing";
-import type { Cefr } from "./course";
+import { levelLabel, type Cefr } from "./course";
 
 const gap = (g: string) => ({ "--od-gap": g }) as React.CSSProperties;
 
@@ -32,7 +32,7 @@ export function WriteSheet() {
           <button key={u.id} className="card row-item" disabled={!open} onClick={() => { closeSheet(); start(id); }}>
             <Icon name={done.has(id) ? "check" : open ? "pen" : "lock"} />
             <span className="od-field od-fill"><b>{u.title}</b>
-              <span className="muted small">{t("learn.kicker", { level: enrollment!.level, unit: ui + 1 })}</span></span>
+              <span className="muted small">{t("learn.kicker", { level: levelLabel(course, enrollment!.level), unit: ui + 1 })}</span></span>
           </button>
         );
       })}

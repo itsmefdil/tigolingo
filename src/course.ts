@@ -36,6 +36,8 @@ const Unit = z.strictObject({
 });
 const Level = z.strictObject({
   title: z.string().min(1),
+  /** The level's own name where the language has its own scale, e.g. "N5" for JLPT; shown instead of the CEFR code. */
+  label: z.string().min(1).optional(),
   description: z.string().optional(),
   units: z.array(Unit).min(1),
   checkpoint: z.strictObject({
@@ -49,6 +51,8 @@ const CourseSchema = z.strictObject({
   native_name: z.string().min(1),
   iso: z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/, "ISO 639 code, e.g. en or pt-BR"),
   flag: z.string().optional(),
+  /** The scale the level labels belong to, e.g. "JLPT"; the AI prompts name it next to the CEFR level. */
+  level_system: z.string().min(1).optional(),
   levels: z.partialRecord(z.enum(CEFR), Level),
 }).superRefine((c, ctx) => {
   if (!Object.keys(c.levels).length) ctx.addIssue({ code: "custom", path: ["levels"], message: "at least one CEFR level is required" });
@@ -75,6 +79,13 @@ export function parseCourse(text: string, source: string): Course {
 }
 
 export const levelsOf = (c: Course) => CEFR.filter((l) => c.levels[l]);
+/** What the learner sees for a level: its label ("N5") or the CEFR code ("A1"). */
+export const levelLabel = (c: Course | null | undefined, lv: Cefr) => c?.levels[lv]?.label ?? lv;
+/** How the AI prompts name a level: "CEFR A1", or "JLPT N5 (about CEFR A1)" for a labelled level. */
+export const levelText = (c: Partial<Pick<Course, "levels" | "level_system">>, lv: string) => {
+  const label = c.levels?.[lv as Cefr]?.label;
+  return label ? `${c.level_system ? `${c.level_system} ` : ""}${label} (about CEFR ${lv})` : `CEFR ${lv}`;
+};
 /** Stories (#27) are `story:<level>:<unit>`: unit ids may repeat across levels. Before 1.9 they were `story:<unit>`. */
 export const storyId = (level: Cefr, unit: string) => `story:${level}:${unit}`;
 export function parseStoryId(id: string): { level: Cefr; unit: string } | null {
@@ -94,7 +105,7 @@ export function parseUnitRef(ref: string): { level: Cefr; unit: string } | null 
   return m ? { level: m[1] as Cefr, unit: m[2] } : null;
 }
 /** "A1" or "A1–C1": shown in the course picker so an A1-only course says so up front. */
-export const levelRange = (c: Course) => { const l = levelsOf(c); return l.length > 1 ? `${l[0]}–${l[l.length - 1]}` : l[0]; };
+export const levelRange = (c: Course) => { const l = levelsOf(c).map((lv) => levelLabel(c, lv)); return l.length > 1 ? `${l[0]}–${l[l.length - 1]}` : l[0]; };
 
 // ---- Learn path (DECISIONS B8): only one level's units; chest after each unit, checkpoint last. ----
 

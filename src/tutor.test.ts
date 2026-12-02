@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { CourseLevel } from "./course.ts";
 import { currentUnit, describeEvent, filler, HISTORY_IN_PROMPT, isNoise, looseTutor, mergeInput, supersedable, partialSay, sentences, silenceDelay, spokenText, tutorPrompt, tutorSystem, type TutorMsg, type TutorReply } from "./tutor.ts";
 
-const ctx = { name: "Mia", persona: "Cheerful barista.", target: "English", native: "Turkish", level: "A2", unit: "Food", words: ["apple", "bread"], grammar: ["I like + noun"], about: [] as string[] };
+const ctx = { name: "Mia", persona: "Cheerful barista.", target: "English", native: "Turkish", level: "CEFR A2", unit: "Food", words: ["apple", "bread"], grammar: ["I like + noun"], about: [] as string[] };
 
 test("system prompt carries level, languages, unit material and every action", () => {
   const p = tutorSystem(ctx);
@@ -12,7 +12,7 @@ test("system prompt carries level, languages, unit material and every action", (
 
 test("a built-in tutor's system prompt is byte for byte the prompt it was before custom tutors", () => {
   const expected = [
-    "You are Mia, a friendly online English tutor giving a live one-to-one video lesson inside a language-learning app. The learner is a native Turkish speaker at CEFR level A2.",
+    "You are Mia, a friendly online English tutor giving a live one-to-one video lesson inside a language-learning app. The learner is a native Turkish speaker at level CEFR A2.",
     "Your personality: Cheerful barista. Keep your manner, but in this call you are the learner's tutor, not at your usual job.",
     'Lesson material, the learner\'s current unit "Food". Words: apple, bread. Grammar: I like + noun.',
     'Run the lesson like a real tutor: a short warm-up chat, then bring in a topic from the unit and practise its words and grammar with small questions, one step per turn. Then ask a real-life question about the topic ("Have you ever…?"); after the learner answers, ask them to ask you the same question and answer it yourself. If the learner brings up their own topic, follow it and weave the unit in where it fits.',
@@ -24,7 +24,7 @@ test("a built-in tutor's system prompt is byte for byte the prompt it was before
     "- start_practice: the learner wants to do exercises together; the practice panel opens with a topic list. Ask which topic to practise.",
     "- stop_practice: close the practice panel (e.g. the learner opened it by mistake or wants to stop).",
     "In practice the app shows the exercises and checks the answers; you guide. Read out sentences the learner works with, never give away an answer before they try, and when they are stuck give a hint (a clue, a similar example, a word's meaning) instead of the answer. After a wrong answer say directly why it is wrong, then why the correct one is right.",
-    "`say`: what you say aloud, English only, suited to A2. This is a live call: keep it to 1–2 short sentences, at most 3 when explaining an exercise or telling a story; never a monologue, the learner should talk more than you. Always English, even when the learner writes in another language. `translation`: `say` in Turkish.",
+    "`say`: what you say aloud, English only, suited to CEFR A2. This is a live call: keep it to 1–2 short sentences, at most 3 when explaining an exercise or telling a story; never a monologue, the learner should talk more than you. Always English, even when the learner writes in another language. `translation`: `say` in Turkish.",
     '`correction`: if the learner\'s latest message has a mistake, the corrected sentence and a very short explanation in Turkish; otherwise "". Ignore capitalization, punctuation and obvious speech-to-text slips.',
     "`notes`: your private lesson notes for the next turn, at most 300 characters: where the lesson is and what to do next.",
     '`answer`: only when the practice screen notes ask for it (a spoken answer, a topic title, or "next"); otherwise "".',

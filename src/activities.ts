@@ -1,7 +1,7 @@
 // Activity registry (PLAN §3.2): per YAML type, what the AI must write (zod schema + guide) and how it
 // maps onto the five lesson renderers. Pure module, tested by src/activities.test.ts.
 import { z } from "zod";
-import type { Cefr, Course, CourseLevel } from "./course";
+import { levelText, type Cefr, type Course, type CourseLevel } from "./course.ts";
 
 export type Item =
   | { kind: "learn"; phrase: string; translation: string; note: string }
@@ -113,8 +113,8 @@ export const langEn = (iso: string) => new Intl.DisplayNames(["en"], { type: "la
 
 export function systemPrompt(c: Pick<LessonContext, "course" | "level" | "native">) {
   return [
-    `You write exercises for a language-learning app. The learner is a native ${langEn(c.native)} speaker learning ${c.course.name} at CEFR level ${c.level}.`,
-    `Target-language text must be natural and suit ${c.level}. Every instruction ("prompt"), translation, note and explanation is written in ${langEn(c.native)}.`,
+    `You write exercises for a language-learning app. The learner is a native ${langEn(c.native)} speaker learning ${c.course.name} at level ${levelText(c.course, c.level)}.`,
+    `Target-language text must be natural and suit ${levelText(c.course, c.level)}. Every instruction ("prompt"), translation, note and explanation is written in ${langEn(c.native)}.`,
     "Practice the step's vocabulary and grammar. Choice questions have exactly one correct option. Do not repeat the same sentence across exercises.",
     "Respond only with JSON matching the schema.",
   ].join("\n");
@@ -177,7 +177,7 @@ export function checkPrompt(c: Reviewed, items: Item[], text = "") {
   return [
     `Step: ${c.step.title}${c.step.description ? ` — ${c.step.description}` : ""}`,
     ...(text ? [`Some questions are about this text: ${text}`] : []),
-    `Check these exercises for a native ${native} speaker learning ${lang} at CEFR level ${c.level}, as a native ${lang} teacher would.`,
+    `Check these exercises for a native ${native} speaker learning ${lang} at level ${levelText(c.course, c.level)}, as a native ${lang} teacher would.`,
     `Go through every exercise in order. \`check\`: one short sentence verifying its answer and its ${lang}. \`ok\`: false if it has a real error:`,
     "- the answer marked correct is wrong, or another option also fits: check every option against the sentence and the instruction;",
     "- the answer, a teaching card, a pair or a sentence the learner reads or hears as correct has a word that does not exist, a word ending split off as its own word, a grammar mistake or wording no native speaker would use;",
