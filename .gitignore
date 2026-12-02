@@ -38,3 +38,6 @@ playwright-report/
 # Local scratch output
 brag-output/
 .playwright-mcp/
+
+# League server database (bun run server)
+league.db*

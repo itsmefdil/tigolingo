@@ -12,6 +12,8 @@
     "tauri": "tauri",
     "test": "node --test src/*.test.ts",
     "test:e2e": "playwright test",
+    "test:server": "bun test ./server",
+    "server": "bun server/main.ts",
     "fetch-model": "sh scripts/fetch-model.sh",
     "bench": "node scripts/bench.ts",
     "eval": "node scripts/eval.ts",

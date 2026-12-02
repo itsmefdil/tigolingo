@@ -1,0 +1,38 @@
+# League server for a VPS: the Bun server plus Caddy for HTTPS. See README.md.
+services:
+  league:
+    build:
+      context: ../..
+      dockerfile: deploy/league/Dockerfile
+    image: tigolingo-league:local
+    restart: unless-stopped
+    init: true
+    environment:
+      LEAGUE_ORIGIN: ${LEAGUE_ORIGIN:-*}
+    volumes:
+      - league-data:/data
+    # Loopback only: for a reverse proxy you already run on the host. Caddy below reaches it over the compose network.
+    ports:
+      - "127.0.0.1:${LEAGUE_LOCAL_PORT:-8787}:8787"
+
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    environment:
+      LEAGUE_DOMAIN: ${LEAGUE_DOMAIN:?set LEAGUE_DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      league:
+        condition: service_healthy
+
+volumes:
+  league-data:
+  caddy-data:
+  caddy-config:
