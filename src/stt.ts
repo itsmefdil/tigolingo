@@ -3,7 +3,7 @@ import { mark } from "./latency";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 import { isTauri, isCompanion, getSetting } from "./db";
-import { VAD, VAD_IDLE, concat, cutTo, loudness, resample, rms, vadStep, type VadEvent } from "./audio";
+import { VAD, VAD_IDLE, acRms, concat, cutTo, dcRemoved, loudness, resample, vadStep, type VadEvent } from "./audio";
 import { wav16 } from "./wav";
 import { speechMetrics, type Utterance } from "./speech";
 import { STT_SERVER, transcriptText, transcriptionForm, transcriptionUrl, type SttServer } from "./sttCloud";
@@ -161,7 +161,7 @@ export function startRecording(mic: Mic, lang: string, onAutoStop?: () => void, 
       if (!transcribe) return { text: "" };
       // Only the speech, plus a margin: drops the taps on the button and the silence around them. No speech at all
       // (silence, a tap, a disconnected mic): nothing was said, and whisper is not asked to make words out of it.
-      const x = resample(raw, mic.rate);
+      const x = dcRemoved(resample(raw, mic.rate));
       // Digital silence (no mic connected: the webview delivers zeros) is nothing said, with or without the detector.
       if (!x.some((v) => Math.abs(v) > SILENT)) return { text: "" };
       const span = await speechSpan(x);
@@ -213,7 +213,7 @@ export async function listen(lang: string, on: { utterance: (text: string, m?: U
   proc.onaudioprocess = (ev) => {
     if (paused) return;
     const d = new Float32Array(ev.inputBuffer.getChannelData(0));
-    const r = rms(d);
+    const r = acRms(d); // not plain RMS: a mic sitting off zero would never fall quiet
     on.level?.(r);
     [v, e] = vadStep(v, r, (d.length / ctx.sampleRate) * 1000, strict ? STRICT : VAD);
     if (e === "start") {
@@ -224,7 +224,7 @@ export async function listen(lang: string, on: { utterance: (text: string, m?: U
     else { pre.push(d); if (pre.length > 3) pre.shift(); } // ~250 ms before the detector fired, so the first syllable is kept
     if (e !== "end") return;
     mark("vad");
-    const all = concat(chunks), rate = ctx.sampleRate, timing = { latencyMs: latency };
+    const all = dcRemoved(concat(chunks)), rate = ctx.sampleRate, timing = { latencyMs: latency };
     reset();
     transcribeSamples(all, rate, lang).then(
       (x) => { mark("stt"); if (!stopped) on.utterance(x.trim(), native ? speechMetrics(all, rate, x, timing, native, lang) : undefined); }, // empty too: the caller re-arms its silence timer

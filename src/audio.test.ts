@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { VAD_IDLE, concat, cutTo, loudness, mouthBright, mouthLevel, remember, resample, rms, vadStep, zcr, type VadEvent } from "./audio.ts";
+import { VAD, VAD_IDLE, acRms, concat, dcRemoved, cutTo, loudness, mouthBright, mouthLevel, remember, resample, rms, vadStep, zcr, type VadEvent } from "./audio.ts";
 
 test("resample keeps duration and interpolates", () => {
   const one = new Float32Array(48000).map((_, i) => i / 48000);
@@ -91,4 +91,16 @@ test("loudness measures the speech, not the silence around it", () => {
   const x = concat([new Float32Array(2000), toneFor(0.5, 0.02), new Float32Array(2000)]);
   const speech = loudness(x, 1000).subarray(2000, 2500);
   assert.ok(Math.abs(rms(speech) - 0.1) < 0.01);
+});
+
+test("a mic sitting off zero (DC offset): silence reads as silence, speech still as speech", () => {
+  const silent = new Float32Array(4096).fill(0.144).map((v, i) => v + (i % 2 ? 0.003 : -0.003)); // the laptop mic, quiet room
+  assert.ok(rms(silent) > VAD.threshold * 5); // why plain RMS never heard a pause
+  assert.ok(acRms(silent) < VAD.threshold);
+  const voiced = silent.map((v, i) => v + 0.1 * Math.sin(i / 10));
+  assert.ok(acRms(voiced) > VAD.threshold);
+  const take = dcRemoved(voiced);
+  assert.ok(Math.abs(take.reduce((s, v) => s + v, 0) / take.length) < 1e-4);
+  const clean = new Float32Array([0.1, -0.1]);
+  assert.equal(dcRemoved(clean), clean); // nothing to remove: the same array back
 });
