@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApp } from "./store";
+import { enterKey } from "./keys";
 import {
   clampTarget, metricTotals, periodEnd, periodStart, type Goal, type GoalData, type GoalMetric, type GoalPeriod, type Goals,
 } from "./goals";
@@ -56,7 +57,7 @@ function GoalCard({ period, goal, goals, day, data, onChange }:
             onChange={(e) => setTarget(e.target.value)}
             onBlur={() => commit()}
             onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur(); // leaving the field commits
+              if (enterKey(e)) e.currentTarget.blur(); // leaving the field commits
               else if (e.key === "Escape") setTarget(String(goal.target)); // discard what was typed
             }} />
         </label>

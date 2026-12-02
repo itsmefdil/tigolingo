@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bankMatch, inField, keyAction, type KeyState } from "./keys.ts";
+import { bankMatch, enterKey, inField, keyAction, type KeyState } from "./keys.ts";
 
 const k = (key: string, extra = {}) => ({ key, ...extra });
 const choice: KeyState = { kind: "choice", answered: false, options: 4 };
@@ -84,4 +84,11 @@ test("inField: anything inside an input, textarea or contenteditable", () => {
   assert.equal(inField({ closest: (_s: string) => ({}) } as unknown as EventTarget), true);
   assert.equal(inField({ closest: () => null } as unknown as EventTarget), false);
   assert.equal(inField(null), false);
+});
+
+test("Enter sends a field, but not the Enter that confirms an IME conversion", () => {
+  assert.ok(enterKey({ key: "Enter", keyCode: 13, nativeEvent: { isComposing: false } }));
+  assert.ok(!enterKey({ key: "Enter", keyCode: 13, nativeEvent: { isComposing: true } }));
+  assert.ok(!enterKey({ key: "Enter", keyCode: 229, nativeEvent: { isComposing: false } })); // WebKit, after compositionend
+  assert.ok(!enterKey({ key: "a", keyCode: 65 }));
 });

@@ -17,7 +17,7 @@ import * as db from "./db";
 import { recordSession, today, xpMult } from "./progress";
 import { FREE_CONTEXT, summarize, type Conditions, type Utterance } from "./speech";
 import { DRILL_KEEP, FOUR_THREE_TWO_MINUTES, drillConditions, drillId, drillRules, mmss, roundStat, verifyAvoidance, type RoundStat } from "./drills";
-import { inField, keyAction, type KeyState } from "./keys";
+import { enterKey, inField, keyAction, type KeyState } from "./keys";
 import { Words } from "./Words";
 import { storyId, type Cefr } from "./course";
 import { SpeakButton } from "./SpeakButton";
@@ -521,7 +521,7 @@ export function Chat({ talk, ch }: { talk: Talk; ch: Character }) {
         : <><span className="muted small">{t("roleplay.tapHint")}</span><button className="btn btn-primary" disabled={busy} onClick={finish}>{t("lesson.finish")}</button></>
       : <>
         <input className="input" style={{ flex: 1, fontSize: "var(--fs-17)" }} lang={lang} value={text} autoFocus aria-label={t("roleplay.message")} placeholder={t("roleplay.placeholder")}
-          onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") send(); }} />
+          onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (enterKey(e)) send(); }} />
         <span className="od-row" style={gap("var(--s-4)")}>
           {mine > 0 && <button className="btn btn-ghost" disabled={busy} onClick={end}>{endLabel}</button>}
           <button className="btn btn-primary" disabled={busy || !text.trim()} onClick={() => send()}>{t("roleplay.send")}</button>

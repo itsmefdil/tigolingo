@@ -598,6 +598,8 @@
     "soundDesc": "Sons de bonne et de mauvaise réponse",
     "speaking": "Exercices oraux",
     "speakingDesc": "Exercices qui utilisent le micro",
+    "furigana": "Furigana",
+    "furiganaDesc": "Japonais : afficher la lecture en petits kana au-dessus de chaque kanji",
     "bargeIn": "Couper la parole au tuteur",
     "bargeInDesc": "En cours en direct, parle pendant que le tuteur parle pour l'interrompre. Désactive-le si le tuteur s'arrête tout seul parce que le micro capte les haut-parleurs.",
     "memory": "Se souvenir de moi",

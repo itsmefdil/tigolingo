@@ -542,6 +542,8 @@
     "soundDesc": "Suara umpan balik benar/salah",
     "speaking": "Latihan berbicara",
     "speakingDesc": "Latihan yang memakai mikrofon",
+    "furigana": "Furigana",
+    "furiganaDesc": "Bahasa Jepang: tampilkan cara baca dalam kana kecil di atas kanji",
     "bargeIn": "Menyela tutor",
     "bargeInDesc": "Bicara saat tutor berbicara di pelajaran langsung untuk menyela. Matikan jika tutor berhenti sendiri karena mikrofon menangkap suara dari speaker.",
     "memory": "Ingat aku",

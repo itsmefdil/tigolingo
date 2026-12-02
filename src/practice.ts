@@ -2,7 +2,7 @@
 // The app owns the flow and grades answers; the tutor only gets events and a text picture of the screen (describePractice).
 import { z } from "zod";
 import { CEFR, levelsOf, type Cefr, type Course, type CourseLevel } from "./course.ts";
-import { lessonSchema, normalize, REGISTRY, sameWords, toItems, type Item, type LessonActivity } from "./activities.ts";
+import { joinWords, lessonSchema, normalize, REGISTRY, sameWords, toItems, type Item, type LessonActivity } from "./activities.ts";
 import { currentUnit } from "./tutor.ts";
 
 export const PRACTICE_XP = 5; // per correct answer, added to the call's XP
@@ -107,7 +107,7 @@ export function currentItem(st: PracticeState): Item | null {
   return null;
 }
 
-export const expected = (it: Item) => (it.kind === "choice" ? it.options[it.answer] : it.kind === "bank" ? it.answer.join(" ") : "");
+export const expected = (it: Item, lang?: string) => (it.kind === "choice" ? it.options[it.answer] : it.kind === "bank" ? joinWords(it.answer, lang) : "");
 
 /** Which option an answer means: its text, else its number as shown on screen ("2"). -1 for none. */
 function optionIndex(it: Extract<Item, { kind: "choice" }>, given: string, lang?: string) {
@@ -121,15 +121,15 @@ export const accepts = (it: Item, given: string, lang?: string) => (it.kind === 
 
 /** Word tiles in an order other than the expected one: the AI decides whether it is right too (DECISIONS C4). */
 export const needsJudge = (it: Item, given: string, lang?: string) =>
-  it.kind === "bank" && accepts(it, given, lang) && normalize(given, lang) !== normalize(expected(it), lang) && sameWords(given, expected(it), lang);
+  it.kind === "bank" && accepts(it, given, lang) && normalize(given, lang) !== normalize(expected(it, lang), lang) && sameWords(given, expected(it, lang), lang);
 
 /** Grades the item on screen once; answers that are not gradable, or come after the first, change nothing. `judged`: the AI's verdict (needsJudge). */
 export function answer(st: PracticeState, given: string, judged?: boolean, lang?: string): PracticeState {
   const it = currentItem(st);
   if (!it || st.last || !accepts(it, given, lang)) return st;
   const k = it.kind === "choice" ? optionIndex(it, given, lang) : -1;
-  const correct = it.kind === "choice" ? k === it.answer : judged ?? normalize(given, lang) === normalize(expected(it), lang);
-  const last = { correct, given: it.kind === "choice" ? it.options[k] : given.trim(), expected: expected(it) };
+  const correct = it.kind === "choice" ? k === it.answer : judged ?? normalize(given, lang) === normalize(expected(it, lang), lang);
+  const last = { correct, given: it.kind === "choice" ? it.options[k] : given.trim(), expected: expected(it, lang) };
   return { ...st, score: st.score + (correct ? 1 : 0), total: st.total + 1, last };
 }
 

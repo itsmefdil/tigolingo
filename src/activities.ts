@@ -111,11 +111,26 @@ export function strayScript(langs: string[]): (g: unknown) => boolean {
 export type LessonContext = { course: Course; level: Cefr; levelDef: CourseLevel; unitTitle: string; step: CourseLevel["units"][number]["steps"][number]; native: string };
 export const langEn = (iso: string) => new Intl.DisplayNames(["en"], { type: "language" }).of(iso) ?? iso;
 
+/** Extra rules for a course language whose writing the general rules don't cover. */
+export const WRITING_RULES: Record<string, string[]> = {
+  ja: [
+    "Japanese: write a word in kanji only when a learner at this level is expected to read that kanji; otherwise write it in kana. Never use romaji. Never put spaces between the words of a sentence.",
+    "Word tiles (`answer_words`, `distractor_words`): each tile is one word with its particle attached (私は / 学生 / です), so the tiles joined without spaces make the sentence.",
+    "Typed answers (`accepted_answers`): always include the sentence written entirely in hiragana, with no kanji.",
+  ],
+};
+/** What judging a typed answer must allow for in a course language, beyond spelling and punctuation. */
+export const JUDGE_RULES: Record<string, string> = {
+  ja: "Japanese: a word written in kana instead of kanji (or the reverse), hiragana for katakana, and spaces between words never make an answer wrong. ",
+};
+const rulesFor = (iso: string) => WRITING_RULES[iso.split("-")[0]] ?? [];
+
 export function systemPrompt(c: Pick<LessonContext, "course" | "level" | "native">) {
   return [
     `You write exercises for a language-learning app. The learner is a native ${langEn(c.native)} speaker learning ${c.course.name} at level ${levelText(c.course, c.level)}.`,
     `Target-language text must be natural and suit ${levelText(c.course, c.level)}. Every instruction ("prompt"), translation, note and explanation is written in ${langEn(c.native)}.`,
     "Practice the step's vocabulary and grammar. Choice questions have exactly one correct option. Do not repeat the same sentence across exercises.",
+    ...rulesFor(c.course.iso),
     "Respond only with JSON matching the schema.",
   ].join("\n");
 }
@@ -212,23 +227,35 @@ export function rejected(items: Item[], checked: z.infer<typeof checkSchema> | n
 
 // ---- Answer checking (DECISIONS C4: normalized string match first, AI only if that fails) ----
 
+/** Languages written without spaces between words: their answers compare with the spaces taken out. */
+const SPACELESS = new Set(["ja", "zh", "th", "lo", "km", "my"]);
+export const spaceless = (lang?: string) => !!lang && SPACELESS.has(lang.split("-")[0]);
+/** Word tiles back into a sentence: with spaces, or run together in Japanese. */
+export const joinWords = (words: string[], lang?: string) => words.join(spaceless(lang) ? "" : " ");
+
 /** `lang`: the course language, so Turkish İ/I lower to i/ı (#96). Without it the system locale decides; the
- *  stray dot (U+0307) "İ" leaves outside Turkish is dropped so it still matches "i". */
-export const normalize = (t: string, lang?: string) =>
-  (lang === "ro" ? t.normalize("NFKC").toLocaleLowerCase(lang).replace(/ş/g, "ș").replace(/ţ/g, "ț") : t.normalize("NFKC").toLocaleLowerCase(lang)).replace(/\u0307/g, "").replace(/[’`]/g, "'").replace(/[\p{P}\p{S}]/gu, (ch) => (ch === "'" ? ch : " ")).replace(/\s+/g, " ").trim();
+ *  stray dot (U+0307) "İ" leaves outside Turkish is dropped so it still matches "i".
+ *  NFKC also turns full-width letters and digits (ＡＢＣ１２３) into plain ones; 。、「」 count as punctuation. */
+export const normalize = (t: string, lang?: string) => {
+  const n = (lang === "ro" ? t.normalize("NFKC").toLocaleLowerCase(lang).replace(/ş/g, "ș").replace(/ţ/g, "ț") : t.normalize("NFKC").toLocaleLowerCase(lang)).replace(/\u0307/g, "").replace(/[’`]/g, "'").replace(/[\p{P}\p{S}]/gu, (ch) => (ch === "'" ? ch : " ")).replace(/\s+/g, " ").trim();
+  return spaceless(lang) ? n.replace(/ /g, "") : n;
+};
+/** The units two answers are compared by: words, or characters where words have no spaces between them. */
+const units = (t: string, lang?: string) => { const n = normalize(t, lang); return spaceless(lang) ? [...n] : n.split(" ").filter(Boolean); };
 
 /** Whether `given` has exactly the words of `answer`, in any order: only then can word tiles in another order be right. */
 export const sameWords = (given: string, answer: string, lang?: string) => {
-  const words = (s: string) => normalize(s, lang).split(" ").filter(Boolean).sort().join(" ");
+  const words = (s: string) => units(s, lang).sort().join(" ");
   return words(given) === words(answer);
 };
 
 /** Shown instead of a word-tile prompt (also for items cached before this fix). Models sometimes write the tile sentence into the prompt ("'They played…' (Dün…)"): cut it out, keep the meaning. */
 export function hideAnswer(prompt: string, answer: string) {
-  const words = answer.replace(/[.!?…]+$/, "").trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+  const words = answer.replace(/[.!?…。！？]+$/, "").trim().split(/\s+/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
   if (!words[0]) return prompt;
-  const rest = prompt.replace(new RegExp(`${words.join("\\s+")}[.!?…]*`, "iu"), "")
-    .replace(/(["'“”‘’«»])\s*(["'“”‘’«»])/g, "").trim()
+  // \s*: Japanese prompts quote the sentence without the spaces between its tiles.
+  const rest = prompt.replace(new RegExp(`${words.join("\\s*")}[.!?…。！？]*`, "iu"), "")
+    .replace(/(["'“”‘’«»「」『』])\s*(["'“”‘’«»「」『』])/g, "").trim()
     .replace(/^[\s:–—-]+|[\s:–—-]+$/g, "");
   const m = /^\((.*)\)$/s.exec(rest);
   return m ? m[1].trim() : rest;
@@ -239,7 +266,8 @@ export const matchesAnswer = (given: string, item: { answer: string; accepted: s
 
 /** Expected words (normalized) the transcript doesn't contain (order-free, each heard word used once). Shown as "not caught" (#33). */
 export function speechMisses(expected: string, heard: string, lang?: string) {
-  const want = normalize(expected, lang).split(" ").filter(Boolean);
+  const want = units(expected, lang);
+  if (spaceless(lang)) { const got = units(heard, lang); return want.filter((w) => { const k = got.indexOf(w); if (k >= 0) got.splice(k, 1); return k < 0; }); }
   // Whisper sometimes writes neighbouring words as one ("jónapot" for "jó napot"): such a word counts as the words it joins.
   const got = normalize(heard, lang).split(" ").flatMap((h) => {
     if (want.includes(h)) return [h];
@@ -251,7 +279,7 @@ export function speechMisses(expected: string, heard: string, lang?: string) {
 }
 /** Speaking check: share of the expected words the transcript contains. */
 export function speechScore(expected: string, heard: string, lang?: string) {
-  const want = normalize(expected, lang).split(" ").filter(Boolean).length;
+  const want = units(expected, lang).length;
   return want ? 1 - speechMisses(expected, heard, lang).length / want : 0;
 }
 export const SPEECH_PASS = 0.75; // ponytail: word overlap, not phoneme scoring; whisper already forgives accents
@@ -315,7 +343,7 @@ export function validTranslation(reply: string, translation: string, sameLang = 
 }
 
 /** The corrected sentence alone; the model may add a short explanation after it. */
-const correctedSentence = (x: string) => x.split(/[.!?]\s+|\s+[—–-]\s+|\s+\(/)[0];
+const correctedSentence = (x: string) => x.split(/[.!?]\s+|[。！？]|\s+[—–-]\s+|\s+\(|（/)[0];
 
 /** A correction that only repeats the learner's sentence, even with an explanation after it, is not a correction. */
 export function isEchoCorrection(original: string, correction: string, lang?: string) {

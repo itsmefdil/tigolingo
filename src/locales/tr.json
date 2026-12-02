@@ -566,6 +566,8 @@
     "soundDesc": "Doğru/yanlış geri bildirim sesleri",
     "speaking": "Konuşma egzersizleri",
     "speakingDesc": "Mikrofonlu alıştırmalar",
+    "furigana": "Furigana",
+    "furiganaDesc": "Japonca: her kanjinin üstünde okunuşunu küçük kana ile göster",
     "bargeIn": "Tutor'un sözünü kesebilirim",
     "bargeInDesc": "Canlı derste tutor konuşurken konuşarak araya girebilirsin. Mikrofon hoparlörü duyup tutor kendiliğinden susuyorsa kapat.",
     "memory": "Beni hatırla",

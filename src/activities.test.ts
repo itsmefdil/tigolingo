@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { REGISTRY, givesAway, hideAnswer, matchesAnswer, plannedActivities, lessonSchema, checkPrompt, rejected, sameWords, solvePrompt, toItems, translationFor, validTranslation, isEchoCorrection, type Item } from "./activities.ts";
+import { REGISTRY, givesAway, hideAnswer, joinWords, matchesAnswer, normalize, speechScore, systemPrompt, plannedActivities, lessonSchema, checkPrompt, rejected, sameWords, solvePrompt, toItems, translationFor, validTranslation, isEchoCorrection, type Item } from "./activities.ts";
 
 test("answer check ignores case, punctuation and curly quotes; accepts variants", () => {
   const item = { answer: "I'm fine, thank you.", accepted: ["I am fine, thanks"] };
@@ -211,4 +211,30 @@ test("isEchoCorrection preserves genuine corrections and needs a learner message
   assert.equal(isEchoCorrection("Bună", "Bună ziua! “Bună” alone is casual."), false);
   assert.equal(isEchoCorrection("", "Anything."), false); // empty history, or the last message is the AI's
   assert.equal(isEchoCorrection("anything", ""), false);
+});
+
+test("Japanese answers compare without spaces, full-width forms or Japanese punctuation", () => {
+  assert.equal(normalize("私は 学生です。", "ja"), "私は学生です");
+  assert.equal(normalize("ＡＢＣ　１２３！", "ja"), "abc123");
+  assert.ok(matchesAnswer("私は学生です", { answer: "私は 学生 です。", accepted: [] }, "ja"));
+  assert.ok(matchesAnswer("わたしはがくせいです", { answer: "私は学生です。", accepted: ["わたしはがくせいです。"] }, "ja"));
+  assert.equal(joinWords(["私は", "学生", "です。"], "ja"), "私は学生です。");
+  assert.equal(joinWords(["I", "am", "here."], "en"), "I am here.");
+  // Tiles in another order: the same characters, so the AI may judge it; other tiles: wrong without asking.
+  assert.ok(sameWords("学生です私は", "私は学生です", "ja"));
+  assert.ok(!sameWords("私は先生です", "私は学生です", "ja"));
+  // Whisper writes Japanese without spaces: scored by characters, not as one long word.
+  assert.equal(speechScore("私は学生です", "私は学生です。", "ja"), 1);
+  assert.ok(speechScore("私は学生です", "私は先生です", "ja") >= 0.75);
+  assert.equal(hideAnswer("「私は学生です」 I am a student", joinWords(["私は", "学生", "です"], "en")), "I am a student");
+});
+
+test("the Japanese course gets its writing rules; others don't", () => {
+  const course = (iso: string) => ({ name: "X", native_name: "X", iso, levels: {} }) as never;
+  assert.match(systemPrompt({ course: course("ja"), level: "A1", native: "id" }), /hiragana/);
+  assert.doesNotMatch(systemPrompt({ course: course("en"), level: "A1", native: "id" }), /hiragana/);
+});
+
+test("a Japanese correction followed by an explanation that repeats the sentence is an echo", () => {
+  assert.ok(isEchoCorrection("私は学生です", "私は学生です。（正しいです）", "ja"));
 });

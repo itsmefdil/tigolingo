@@ -589,6 +589,8 @@
     "soundDesc": "Suoni di feedback per risposte corrette/errate",
     "speaking": "Esercizi di parlato",
     "speakingDesc": "Esercizi che usano il microfono",
+    "furigana": "Furigana",
+    "furiganaDesc": "Giapponese: mostra la lettura in piccoli kana sopra ogni kanji",
     "bargeIn": "Interrompi il tutor",
     "bargeInDesc": "Parla sopra il tutor durante una lezione in diretta per interrompere. Disattiva se il tutor si ferma da solo perché il microfono sente gli altoparlanti.",
     "memory": "Ricordati di me",
