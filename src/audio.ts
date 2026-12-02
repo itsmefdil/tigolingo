@@ -60,6 +60,14 @@ export function vadStep(v: Vad, level: number, ms: number, k = VAD): [Vad, VadEv
 
 export const rms = (d: Float32Array) => Math.sqrt(d.reduce((s, x) => s + x * x, 0) / (d.length || 1));
 
+const mean = (d: Float32Array) => d.reduce((s, x) => s + x, 0) / (d.length || 1);
+/** Loudness around the frame's own mean. Some laptop mics (an AMD digital mic: +0.14) sit off zero; plain RMS then reads
+ *  that offset as sound ~10× the voice detector's threshold, so a pause was never heard and every take ran to `maxMs`.
+ *  At 4096 samples a frame (~85 ms) this only drops what is below ~12 Hz, nothing of a voice. */
+export const acRms = (d: Float32Array) => { const m = mean(d); return Math.sqrt(d.reduce((s, x) => s + (x - m) * (x - m), 0) / (d.length || 1)); };
+/** A take without its DC offset (see acRms), for the speech measurements and playback that read loudness from it. */
+export const dcRemoved = (x: Float32Array): Float32Array => { const m = mean(x); return Math.abs(m) < 1e-4 ? x : x.map((v) => v - m); };
+
 export function concat(parts: Float32Array[]): Float32Array {
   const all = new Float32Array(parts.reduce((n, c) => n + c.length, 0));
   parts.reduce((o, c) => (all.set(c, o), o + c.length), 0);
