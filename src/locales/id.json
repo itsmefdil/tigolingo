@@ -228,7 +228,21 @@
     "tier6": "Ek",
     "tier7": "Cedar",
     "tier8": "Rumpun",
-    "tier9": "Hutan"
+    "tier9": "Hutan",
+    "onlineTitle": "Main dengan pelajar sungguhan",
+    "onlineDesc": "Gabung ke server league online. Sampai saat itu, lawanmu adalah simulasi.",
+    "onlineOn": "League online",
+    "onlineOnDesc": "Lawanmu adalah pelajar sungguhan. XP-mu dikirim setelah setiap pelajaran.",
+    "onlineLoading": "Menghubungkan ke server league…",
+    "onlineError": "Server league tidak bisa dihubungi. Sementara ini lawan simulasi yang ditampilkan.",
+    "onlineJoin": "Gabung",
+    "onlineLeave": "Keluar",
+    "onlineJoinTitle": "Gabung ke league online",
+    "onlinePrivacy": "Server akan melihat nama profilmu ({{name}}), bahasa aplikasi, dan XP-mu tiap minggu. Tidak ada data lain yang keluar dari perangkat ini.",
+    "onlineServer": "Alamat server league",
+    "onlineBadUrl": "Itu bukan alamat server yang valid",
+    "onlineJoinFailed": "Gagal bergabung. Periksa alamat dan koneksimu.",
+    "onlineSettling": "Hasil minggu lalu sedang difinalisasi. League barumu mulai pukul 02:00 UTC; XP yang kamu dapat sekarang tetap dihitung."
   },
   "shop": {
     "title": "Toko",

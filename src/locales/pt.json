@@ -252,7 +252,21 @@
     "tier6": "Carvalho",
     "tier7": "Cedro",
     "tier8": "Bosque",
-    "tier9": "Floresta"
+    "tier9": "Floresta",
+    "onlineTitle": "Jogue com aprendizes reais",
+    "onlineDesc": "Entre num servidor de liga online. Até lá, seus rivais são simulados.",
+    "onlineOn": "Liga online",
+    "onlineOnDesc": "Seus rivais são aprendizes reais. Seu XP é enviado depois de cada lição.",
+    "onlineLoading": "Conectando ao servidor da liga…",
+    "onlineError": "Não foi possível acessar o servidor da liga. Por enquanto, rivais simulados são exibidos.",
+    "onlineJoin": "Entrar",
+    "onlineLeave": "Sair",
+    "onlineJoinTitle": "Entrar numa liga online",
+    "onlinePrivacy": "O servidor verá o nome do seu perfil ({{name}}), o idioma do app e seu XP de cada semana. Nada mais sai deste dispositivo.",
+    "onlineServer": "Endereço do servidor da liga",
+    "onlineBadUrl": "Isso não parece um endereço de servidor",
+    "onlineJoinFailed": "Não foi possível entrar. Verifique o endereço e sua conexão.",
+    "onlineSettling": "Os resultados da semana passada estão sendo finalizados. Sua nova liga começa às 02:00 UTC; o XP que você ganhar agora também conta."
   },
   "shop": {
     "title": "Loja",

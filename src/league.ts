@@ -1,4 +1,4 @@
-// Weekly league against simulated rivals (local-first: no server). Pure module, tested by src/league.test.ts.
+// Weekly league against simulated rivals (local-first: works with no server; the opt-in online league is src/onlineLeague.ts). Pure module, tested by src/league.test.ts.
 
 /** A rival's whole week is fixed when the league is drawn: `total` XP by Sunday night, `passion` 0–1 (1 = steady from Monday, 0 = crams at the end). */
 export type Rival = { n: string; c: string; total: number; passion: number };
@@ -20,7 +20,7 @@ export const NAMES: Record<string, string[]> = {
   fr: ["Léa", "Hugo", "Manon", "Louis", "Camille", "Jules", "Inès", "Arthur", "Zoé", "Théo"],
   hu: ["Zsófi", "Bence", "Réka", "Máté", "Eszter", "Levente", "Dóra", "Bálint", "Noémi", "Ádám"],
 };
-const COLORS = ["#e91e63", "#4c6ef5", "#12b886", "#b07cf0", "#f4862a", "#00b8a9", "#8d6e63", "#5c6bc0", "#ef5350", "#f5b014"];
+export const COLORS = ["#e91e63", "#4c6ef5", "#12b886", "#b07cf0", "#f4862a", "#00b8a9", "#8d6e63", "#5c6bc0", "#ef5350", "#f5b014"];
 
 /** Monday of the week containing `day` (YYYY-MM-DD, local). */
 export function weekOf(day: string) {

@@ -240,7 +240,21 @@
     "tier6": "Oak",
     "tier7": "Cedar",
     "tier8": "Grove",
-    "tier9": "Forest"
+    "tier9": "Forest",
+    "onlineTitle": "Play with real learners",
+    "onlineDesc": "Join an online league server. Until then, your rivals are simulated.",
+    "onlineOn": "Online league",
+    "onlineOnDesc": "Your rivals are real learners. Your XP is sent after each lesson.",
+    "onlineLoading": "Connecting to the league server…",
+    "onlineError": "Can't reach the league server. Showing simulated rivals for now.",
+    "onlineJoin": "Join",
+    "onlineLeave": "Leave",
+    "onlineJoinTitle": "Join an online league",
+    "onlinePrivacy": "The server will see your profile name ({{name}}), your app language and your XP for each week. Nothing else leaves this device.",
+    "onlineServer": "League server address",
+    "onlineBadUrl": "That doesn't look like a server address",
+    "onlineJoinFailed": "Couldn't join. Check the address and your connection.",
+    "onlineSettling": "Last week's results are being finalised. Your new league starts at 02:00 UTC; XP you earn now still counts."
   },
   "shop": {
     "title": "Shop",

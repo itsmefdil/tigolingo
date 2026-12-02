@@ -240,7 +240,21 @@
     "tier6": "Tölgy",
     "tier7": "Cédrus",
     "tier8": "Liget",
-    "tier9": "Erdő"
+    "tier9": "Erdő",
+    "onlineTitle": "Játssz valódi tanulókkal",
+    "onlineDesc": "Csatlakozz egy online ligaszerverhez. Addig az ellenfeleid szimuláltak.",
+    "onlineOn": "Online liga",
+    "onlineOnDesc": "Az ellenfeleid valódi tanulók. Az XP-d minden lecke után elküldésre kerül.",
+    "onlineLoading": "Csatlakozás a ligaszerverhez…",
+    "onlineError": "A ligaszerver nem érhető el. Egyelőre szimulált ellenfeleket látsz.",
+    "onlineJoin": "Csatlakozás",
+    "onlineLeave": "Kilépés",
+    "onlineJoinTitle": "Csatlakozás egy online ligához",
+    "onlinePrivacy": "A szerver látni fogja a profilneved ({{name}}), az alkalmazás nyelvét és a heti XP-det. Semmi más nem hagyja el ezt az eszközt.",
+    "onlineServer": "A ligaszerver címe",
+    "onlineBadUrl": "Ez nem tűnik szervercímnek",
+    "onlineJoinFailed": "Nem sikerült csatlakozni. Ellenőrizd a címet és a kapcsolatot.",
+    "onlineSettling": "A múlt heti eredmények véglegesítése folyik. Az új ligád 02:00 UTC-kor indul; a most szerzett XP is számít."
   },
   "shop": {
     "title": "Bolt",

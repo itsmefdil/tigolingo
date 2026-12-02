@@ -252,7 +252,21 @@
     "tier6": "Roble",
     "tier7": "Cedro",
     "tier8": "Arboleda",
-    "tier9": "Bosque"
+    "tier9": "Bosque",
+    "onlineTitle": "Juega con estudiantes reales",
+    "onlineDesc": "Únete a un servidor de liga en línea. Hasta entonces, tus rivales son simulados.",
+    "onlineOn": "Liga en línea",
+    "onlineOnDesc": "Tus rivales son estudiantes reales. Tu XP se envía después de cada lección.",
+    "onlineLoading": "Conectando con el servidor de la liga…",
+    "onlineError": "No se puede contactar con el servidor de la liga. Por ahora se muestran rivales simulados.",
+    "onlineJoin": "Unirse",
+    "onlineLeave": "Salir",
+    "onlineJoinTitle": "Unirse a una liga en línea",
+    "onlinePrivacy": "El servidor verá tu nombre de perfil ({{name}}), el idioma de la app y tu XP de cada semana. Nada más sale de este dispositivo.",
+    "onlineServer": "Dirección del servidor de la liga",
+    "onlineBadUrl": "Eso no parece la dirección de un servidor",
+    "onlineJoinFailed": "No se pudo unir. Revisa la dirección y tu conexión.",
+    "onlineSettling": "Se están cerrando los resultados de la semana pasada. Tu nueva liga empieza a las 02:00 UTC; el XP que ganes ahora también cuenta."
   },
   "shop": {
     "title": "Tienda",

@@ -238,7 +238,21 @@
     "tier6": "Meşe",
     "tier7": "Sedir",
     "tier8": "Koru",
-    "tier9": "Orman"
+    "tier9": "Orman",
+    "onlineTitle": "Gerçek öğrencilerle oyna",
+    "onlineDesc": "Çevrimiçi bir lig sunucusuna katıl. O zamana kadar rakiplerin simülasyon.",
+    "onlineOn": "Çevrimiçi lig",
+    "onlineOnDesc": "Rakiplerin gerçek öğrenciler. XP'n her dersten sonra gönderilir.",
+    "onlineLoading": "Lig sunucusuna bağlanılıyor…",
+    "onlineError": "Lig sunucusuna ulaşılamıyor. Şimdilik simülasyon rakipler gösteriliyor.",
+    "onlineJoin": "Katıl",
+    "onlineLeave": "Ayrıl",
+    "onlineJoinTitle": "Çevrimiçi lige katıl",
+    "onlinePrivacy": "Sunucu profil adını ({{name}}), uygulama dilini ve haftalık XP'ni görecek. Başka hiçbir şey bu cihazdan çıkmaz.",
+    "onlineServer": "Lig sunucusu adresi",
+    "onlineBadUrl": "Bu bir sunucu adresine benzemiyor",
+    "onlineJoinFailed": "Katılınamadı. Adresi ve bağlantını kontrol et.",
+    "onlineSettling": "Geçen haftanın sonuçları kesinleşiyor. Yeni ligin 02:00 UTC'de başlıyor; şimdi kazandığın XP yine sayılır."
   },
   "shop": {
     "title": "Mağaza",

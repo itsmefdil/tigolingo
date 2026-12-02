@@ -10,6 +10,7 @@ import { rollDay, today } from "./progress";
 import { FutureSchemaError } from "./migrate";
 import { DataDirError, LockedError, startHeartbeat } from "./datadir";
 import { onHandoff } from "./companion";
+import { syncLeagueSoon } from "./onlineLeagueSync";
 
 export type Route = "learn" | "practice" | "league" | "shop" | "profile" | "stories" | "roleplay" | "friends" | "notifications" | "settings" | "garden" | "grammar" | "notes";
 const ROUTES: Route[] = ["learn", "practice", "league", "shop", "profile", "stories", "roleplay", "friends", "notifications", "settings", "garden", "grammar", "notes"];
@@ -102,6 +103,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const enrollment = usable.find((e) => e.id === profile?.active_enrollment_id) ?? usable[0] ?? null;
   const course = courses.find((c) => c.iso === enrollment?.course_iso) ?? null;
   useEffect(() => { if (enrollment) { db.doneSteps(enrollment.id).then(setDone); db.legendarySteps(enrollment.id).then(setLegendary); } }, [enrollment?.id]);
+  // Online league (opt-in): report the week's XP a moment after it changes; does nothing without an account.
+  useEffect(() => { if (profile) syncLeagueSoon(profile.id, profile.stats); }, [profile?.id, profile?.stats.weekXp]);
 
   // Loads everything that belongs to a profile (E6) and applies its UI prefs.
   const login = useCallback(async (p: Profile) => {
