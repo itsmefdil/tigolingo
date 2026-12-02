@@ -332,7 +332,7 @@ export default function App() {
       {!profile ? <ProfileGate /> : <>
       <div className="app" inert={!!(lessonId || sheet)}>
         <aside className="sidebar" aria-label={t("nav.main")} inert={route === "garden"}>
-          <div className="logo">sprigo</div>
+          <div className="logo">tigolingo</div>
           <nav>
             <LiveButton />
             {NAV.map((n) => <NavBtn key={n.id} {...n} />)}

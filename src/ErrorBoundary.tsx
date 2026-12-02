@@ -50,7 +50,7 @@ export class ErrorBoundary extends React.Component<Props, State> {
       <div className="boot-error" role="alert">
         <div className="card od-stack" style={{ "--od-gap": "var(--s-4)" } as React.CSSProperties}>
           <h3>{title}</h3>
-          <p className="muted">{tr("error.desc", "Sprigo hit an unexpected error while drawing this screen. Your data is safe. Reload to carry on; if it happens again, copy the details below and send them to the developer.")}</p>
+          <p className="muted">{tr("error.desc", "Tigolingo hit an unexpected error while drawing this screen. Your data is safe. Reload to carry on; if it happens again, copy the details below and send them to the developer.")}</p>
           <button className="btn btn-primary btn-block" onClick={() => location.reload()}>{tr("error.reload", "Reload")}</button>
           <details>
             <summary>{tr("error.details", "Technical details")}</summary>

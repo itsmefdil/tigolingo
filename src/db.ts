@@ -44,7 +44,7 @@ async function browserDb(): Promise<Db> {
       const bytes = db.export();
       const tx = store.transaction("state", "readwrite");
       tx.objectStore("state").put(bytes.buffer, "db");
-      tx.onerror = () => console.error("Sprigo database save failed", tx.error);
+      tx.onerror = () => console.error("Tigolingo database save failed", tx.error);
     });
   }
   const KEY = "sprigo.devdb";
@@ -63,7 +63,7 @@ export const isCompanion = !isTauri && (location.hostname.endsWith(".ts.net") ||
 function db() {
   return (dbP ??= (async () => {
     if (isCompanion && !isWeb) return remoteDb(); // the desktop already migrated it
-    const d = await (isTauri ? openTauriDb() : (import.meta.env.DEV || isWeb) ? browserDb() : Promise.reject(new Error("Sprigo needs the Tauri shell")));
+    const d = await (isTauri ? openTauriDb() : (import.meta.env.DEV || isWeb) ? browserDb() : Promise.reject(new Error("Tigolingo needs the Tauri shell")));
     await runMigrations(d, MIGRATIONS, isTauri ? (v) => snapshot(d, `pre-v${v}-${Date.now()}.db`).then(() => {}) : undefined);
     if (isWeb) {
       // Keep in sync with RECOMMENDED_OLLAMA in src/ai.ts and the deploy/web default (SPRIGO_MODEL, server.py). ai.ts

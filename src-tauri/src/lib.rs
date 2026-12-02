@@ -25,7 +25,7 @@ fn list_user_courses(app: tauri::AppHandle) -> Result<Vec<(String, String)>, Str
 /// Beta channel (#41): the updater's JS `check()` can't change endpoints, so beta testers check here.
 /// The `updater-beta` release holds the latest.json of the newest published release, pre-releases included
 /// (.github/workflows/channel.yml). Same metadata as the plugin's own `check`, so `new Update(meta)` installs it.
-const BETA_ENDPOINT: &str = "https://github.com/ozerozdas/sprigo/releases/download/updater-beta/latest.json";
+const BETA_ENDPOINT: &str = "https://github.com/itsmefdil/tigolingo/releases/download/updater-beta/latest.json";
 
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -53,7 +53,7 @@ async fn check_beta(webview: tauri::Webview) -> Result<Option<UpdateMeta>, Strin
 
 /// API keys live in the OS keychain (DECISIONS A6), never in SQLite.
 fn secret_entry(key: &str) -> Result<keyring::Entry, String> {
-    keyring::Entry::new("com.ozerozdas.sprigo", key).map_err(|e| e.to_string())
+    keyring::Entry::new("com.itsmefdil.tigolingo", key).map_err(|e| e.to_string())
 }
 
 #[tauri::command]

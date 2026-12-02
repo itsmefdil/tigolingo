@@ -273,7 +273,7 @@ function WordsFile({ enrollment, words, onImported }: { enrollment: db.Enrollmen
   const { toast, openSheet } = useApp();
   const pick = useRef<HTMLInputElement>(null);
   const exportCsv = async () => {
-    const csv = toCsv(words), name = `sprigo-words-${enrollment.course_iso}-${today()}.csv`;
+    const csv = toCsv(words), name = `tigolingo-words-${enrollment.course_iso}-${today()}.csv`;
     if (db.isTauri) {
       const to = await (await import("@tauri-apps/plugin-dialog")).save({ defaultPath: name, filters: [{ name: "CSV", extensions: ["csv"] }] });
       if (!to) return;

@@ -61,7 +61,7 @@ function DataSheet({ loc }: { loc: Location }) {
   const pickFolder = async () => moveTo(await (await dialog()).open({ directory: true, defaultPath: loc.dataDir }));
 
   const exportDb = async () => {
-    const to = await (await dialog()).save({ defaultPath: `sprigo-${today()}.db`, filters });
+    const to = await (await dialog()).save({ defaultPath: `tigolingo-${today()}.db`, filters });
     if (!to) return;
     await withSnapshot((from) => invoke("copy_file", { from, to }));
     toast(t("data.exported"));

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>Sprigo</title>
+<title>Tigolingo</title>
 <style>
   :root { --bg:#fbf8f1; --text:#2e2a24; --muted:#6b6357; --green:#5e9a48; }
   @media (prefers-color-scheme: dark) { :root { --bg:#161a13; --text:#ece7da; --muted:#a7a18f; } }
@@ -27,11 +27,11 @@
 <script>
   // The app's own language choice (src/i18n.ts keeps it in localStorage), else the phone's.
   const T = {
-    en: ["Sprigo isn't reachable", ["Open Sprigo on your computer.", "In Settings, turn on “Use on your phone”.", "Make sure Tailscale is connected on this phone."], "Try again"],
-    tr: ["Sprigo'ya ulaşılamıyor", ["Bilgisayarında Sprigo'yu aç.", "Ayarlar'da “Telefonda kullan”ı aç.", "Bu telefonda Tailscale'in bağlı olduğundan emin ol."], "Tekrar dene"],
-    de: ["Sprigo ist nicht erreichbar", ["Öffne Sprigo auf deinem Computer.", "Schalte in den Einstellungen „Auf dem Handy nutzen“ ein.", "Prüfe, ob Tailscale auf diesem Handy verbunden ist."], "Erneut versuchen"],
-    fr: ["Sprigo est injoignable", ["Ouvre Sprigo sur ton ordinateur.", "Dans les Réglages, active « Utiliser sur ton téléphone ».", "Vérifie que Tailscale est connecté sur ce téléphone."], "Réessayer"],
-    es: ["No se puede conectar con Sprigo", ["Abre Sprigo en tu ordenador.", "En Ajustes, activa «Usar en tu móvil».", "Comprueba que Tailscale está conectado en este móvil."], "Reintentar"],
+    en: ["Tigolingo isn't reachable", ["Open Tigolingo on your computer.", "In Settings, turn on “Use on your phone”.", "Make sure Tailscale is connected on this phone."], "Try again"],
+    tr: ["Tigolingo'ya ulaşılamıyor", ["Bilgisayarında Tigolingo'yu aç.", "Ayarlar'da “Telefonda kullan”ı aç.", "Bu telefonda Tailscale'in bağlı olduğundan emin ol."], "Tekrar dene"],
+    de: ["Tigolingo ist nicht erreichbar", ["Öffne Tigolingo auf deinem Computer.", "Schalte in den Einstellungen „Auf dem Handy nutzen“ ein.", "Prüfe, ob Tailscale auf diesem Handy verbunden ist."], "Erneut versuchen"],
+    fr: ["Tigolingo est injoignable", ["Ouvre Tigolingo sur ton ordinateur.", "Dans les Réglages, active « Utiliser sur ton téléphone ».", "Vérifie que Tailscale est connecté sur ce téléphone."], "Réessayer"],
+    es: ["No se puede conectar con Tigolingo", ["Abre Tigolingo en tu ordenador.", "En Ajustes, activa «Usar en tu móvil».", "Comprueba que Tailscale está conectado en este móvil."], "Reintentar"],
   };
   let lang = "";
   try { lang = localStorage.getItem("sprigo.uiLang") || ""; } catch {}

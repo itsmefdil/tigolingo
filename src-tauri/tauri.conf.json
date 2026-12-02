@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Sprigo",
+  "productName": "Tigolingo",
   "version": "1.16.0",
-  "identifier": "com.ozerozdas.sprigo",
+  "identifier": "com.itsmefdil.tigolingo",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "Sprigo",
+        "title": "Tigolingo",
         "width": 1366,
         "height": 860,
         "visible": false

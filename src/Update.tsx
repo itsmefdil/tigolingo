@@ -6,9 +6,9 @@ import { getSetting, isTauri, listProfiles, setSetting } from "./db";
 import { useApp } from "./store";
 import { cleanNotes } from "./releaseNotes";
 
-const REPO = "ozerozdas/sprigo";
-/** Off in this personal fork: the releases above are upstream's, so updating would replace the fork's build with
- *  upstream's, and its release notes describe upstream's versions. Builds are installed by hand (`tauri build`). */
+const REPO = "itsmefdil/tigolingo";
+/** Off in this personal fork: it publishes no signed releases, and builds are installed by hand (`tauri build`).
+ *  Turning it on also needs updater endpoints and a signing key in tauri.conf.json. */
 export const UPDATES = false;
 // The boot screen for data from a newer version can't read settings, so it checks the stable channel.
 export const betaOn = async () => (await getSetting("update.beta").catch(() => null)) === "1";
