@@ -16,7 +16,7 @@ import { CourseFlag, CourseSheet, NATIVE, ProfileForm, useLangName } from "./Pro
 import { notifyAllowed } from "../notify";
 import { betaOn, findUpdate, UpdateSheet, UPDATES } from "../Update";
 import { DataRow } from "./DataSettings";
-import { InfoTip, SttRow, TtsRow } from "./VoiceSettings";
+import { AudioRow, InfoTip, SttRow, TtsRow } from "./VoiceSettings";
 import { Icon, type IconName } from "../icons";
 import { HelpButton, HelpSheet, openLink } from "../Help";
 
@@ -587,6 +587,7 @@ export function Settings() {
             <UsageSummary />
             <TtsRow />
             <SttRow />
+            {!isCompanion && <AudioRow />}
           </Group>
         </>}
 

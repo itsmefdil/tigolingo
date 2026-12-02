@@ -1,5 +1,6 @@
 // Speech-to-text (DECISIONS D2): microphone in the webview, bundled whisper.cpp in Rust (src-tauri/src/lib.rs).
 import { mark } from "./latency";
+import { getMic } from "./audioDevices";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 import { isTauri, isCompanion, getSetting } from "./db";
@@ -89,7 +90,7 @@ export type Mic = { rate: number; alive(): boolean; start(): void; take(): Float
 /** Resolves once the mic delivers anything but digital silence (at most ~1.5 s), so a take started after it has no
  *  dead opening. */
 export async function openMic(): Promise<Mic> {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: { ideal: 1 }, echoCancellation: true, noiseSuppression: true } });
+  const stream = await getMic();
   let ctx: AudioContext;
   try { ctx = new AudioContext(); }
   catch (e) { stream.getTracks().forEach((t) => t.stop()); throw e; } // don't leave the mic on
@@ -208,7 +209,7 @@ export const CONFIRM_MS = 600;
  *  transcribed (before `utterance`). `noise`: a loud stretch that was not a voice, dropped without transcribing.
  *  Where there is no speech detector (browser preview, phone, model missing) every loud stretch counts as a voice. */
 export async function listen(lang: string, on: { utterance: (text: string, m?: Utterance) => void; speech?: () => void; end?: () => void; noise?: () => void; level?: (rms: number) => void; error?: (e: Error) => void }, native?: string): Promise<Listener> {
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: { ideal: 1 }, echoCancellation: true, noiseSuppression: true } });
+  const stream = await getMic();
   const ctx = new AudioContext();
   void ctx.resume().catch(() => {}); // created after an await, so it may start suspended
   const src = ctx.createMediaStreamSource(stream);

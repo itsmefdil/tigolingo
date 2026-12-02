@@ -12,6 +12,7 @@ import { deepgramTranscribe, downloadWhisper, getDeepgramKey, getSttServerKey, s
 import { isNoise } from "../tutor";
 import { useLangName } from "./Profiles";
 import { wav16 } from "../wav";
+import { getMic, micDevice, microphones, routed, setMicDevice, setSpeakerDevice, speakerDevice, speakers, type AudioDevice } from "../audioDevices";
 
 const gap = (g: string) => ({ "--od-gap": g }) as React.CSSProperties;
 const sheet = { ...gap("var(--s-5)"), textAlign: "left" } as React.CSSProperties;
@@ -584,6 +585,124 @@ function DeepgramSheet({ onSaved, onCancel }: { onSaved: () => void; onCancel: (
           <button className="btn btn-primary od-fill" disabled={busy || !key.trim()} onClick={save}>{t("ai.save")}</button>
         </div>
         <button className="btn btn-ghost btn-block" onClick={onCancel}>{t("sheet.cancel")}</button>
+      </div>
+    </div>
+  );
+}
+
+/** Settings row: which microphone and speaker the app uses. */
+export function AudioRow() {
+  const { t } = useTranslation();
+  const { openSheet } = useApp();
+  const [names, setNames] = useState("");
+  const load = () => {
+    (async () => {
+      const [mic, spk] = await Promise.all([micDevice(), speakerDevice()]);
+      const [mics, spks] = await Promise.all([mic ? microphones().catch(() => []) : [], spk ? speakers().catch(() => null) : null]);
+      const name = (l: AudioDevice[] | null, id: string | null) => (id && l?.find((d) => d.id === id)?.name) || t("audio.default");
+      setNames(`${name(mics, mic)} · ${name(spks, spk)}`);
+    })().catch(() => {});
+  };
+  useEffect(load, []);
+  return (
+    <div className="od-row" style={gap("var(--s-4)")}>
+      <span className="od-field od-fill"><b>{t("settings.audio")}</b><span className="muted small od-anywhere">{names}</span></span>
+      <button className="btn btn-ghost" onClick={() => openSheet(<AudioSheet onChange={load} />)}>{t("settings.change")}</button>
+    </div>
+  );
+}
+
+/** Picking a device saves it. The mic shows its level, so the right one is easy to tell; the speaker plays a tone. */
+function AudioSheet({ onChange }: { onChange: () => void }) {
+  const { t } = useTranslation();
+  const { toast, closeSheet } = useApp();
+  const [mics, setMics] = useState<AudioDevice[]>([]);
+  const [spks, setSpks] = useState<AudioDevice[] | null>(null);
+  const [mic, setMic] = useState<string | null>(null);
+  const [spk, setSpk] = useState<string | null>(null);
+  const [level, setLevel] = useState(0);
+  const [err, setErr] = useState("");
+  useEffect(() => {
+    micDevice().then(setMic);
+    speakerDevice().then(setSpk);
+    microphones().then(setMics).catch((e) => setErr(e instanceof DOMException ? t("voice.micBlocked", { error: e.message }) : (e as Error).message));
+    speakers().then(setSpks).catch(() => setSpks(null));
+  }, []);
+  // The level of the picked microphone, reopened when another is picked.
+  useEffect(() => {
+    let gone = false, stream: MediaStream | undefined, ctx: AudioContext | undefined, raf = 0;
+    (async () => {
+      stream = await getMic();
+      if (gone) return stream.getTracks().forEach((x) => x.stop());
+      ctx = new AudioContext();
+      void ctx.resume().catch(() => {});
+      const an = ctx.createAnalyser();
+      an.fftSize = 1024;
+      ctx.createMediaStreamSource(stream).connect(an);
+      const buf = new Float32Array(an.fftSize);
+      const tick = () => {
+        an.getFloatTimeDomainData(buf);
+        let mean = 0, sum = 0;
+        for (const x of buf) mean += x;
+        mean /= buf.length;
+        for (const x of buf) sum += (x - mean) ** 2;
+        setLevel(Math.sqrt(sum / buf.length));
+        raf = requestAnimationFrame(tick);
+      };
+      tick();
+    })().catch(() => {});
+    return () => { gone = true; cancelAnimationFrame(raf); stream?.getTracks().forEach((x) => x.stop()); void ctx?.close().catch(() => {}); };
+  }, [mic]);
+  const pickMic = async (id: string | null) => { await setMicDevice(id); setMic(id); onChange(); toast(t("voice.saved")); };
+  const pickSpk = async (id: string | null) => {
+    try { await setSpeakerDevice(id); setSpk(id); onChange(); toast(t("voice.saved")); }
+    catch (e) { setErr((e as Error).message ?? String(e)); }
+  };
+  const tone = () => {
+    const ctx = routed(new AudioContext());
+    void ctx.resume().catch(() => {});
+    [523, 659, 784].forEach((f, i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime + 0.05 + i * 0.15;
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.15, at);
+      g.gain.exponentialRampToValueAtTime(0.001, at + 0.25);
+      o.connect(g).connect(ctx.destination);
+      o.start(at); o.stop(at + 0.3);
+    });
+    setTimeout(() => void ctx.close().catch(() => {}), 1000);
+  };
+  const options = (list: AudioDevice[], v: string | null, pick: (id: string | null) => void, label: string) => {
+    const gone = v && !list.some((d) => d.id === v); // picked once, not connected now: the default plays meanwhile
+    return (
+      <div className="od-stack" style={gap("var(--s-3)")} role="radiogroup" aria-label={label}>
+        {[{ id: null, name: t("audio.default") } as { id: string | null; name: string }, ...list].map((d) => (
+          <div key={d.id ?? ""} className={`voice-option${v === d.id ? " on" : ""}`}>
+            <button role="radio" aria-checked={v === d.id} onClick={() => v !== d.id && pick(d.id)}>
+              <span className="od-field od-fill"><b className="od-anywhere">{d.name}</b></span>
+            </button>
+          </div>
+        ))}
+        {gone && <span className="small" style={{ color: "var(--orange)" }}>{t("audio.gone")}</span>}
+      </div>
+    );
+  };
+  return (
+    <div className="od-stack" style={sheet}>
+      <h3 className="od-center">{t("settings.audio")}</h3>
+      <b>{t("audio.mic")}</b>
+      <div className="od-row" style={gap("var(--s-4)")} role="status">
+        <span className="voice-icon" style={{ color: "var(--red)" }}><Icon name="mic" /></span>
+        <div className="progress-track od-fill"><div className="progress-fill green" style={{ width: `${Math.min(100, Math.round(level * 800))}%`, transition: "none" }} /></div>
+      </div>
+      {options(mics, mic, pickMic, t("audio.mic"))}
+      <b>{t("audio.speaker")}</b>
+      {spks ? <>
+        {options(spks, spk, pickSpk, t("audio.speaker"))}
+        <button className="btn btn-ghost btn-block" onClick={tone}><Icon name="headphones" /> {t("audio.test")}</button>
+      </> : <span className="muted small">{t("audio.noSpeaker")}</span>}
+      {err && <p className="small" role="status" style={{ color: "var(--red)", overflowWrap: "anywhere" }}>{err}</p>}
+      <div className="od-stack sheet-actions" style={gap("var(--s-3)")}>
+        <button className="btn btn-ghost btn-block" onClick={closeSheet}>{t("sheet.cancel")}</button>
       </div>
     </div>
   );

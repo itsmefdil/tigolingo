@@ -7,6 +7,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
 import { getSetting, isCompanion, isTauri, setSetting } from "./db";
 import { ELEVEN_VOICES, LOCAL_TTS, elevenRequest, localRequest, localVoiceFor, pcm16, pcmRate, supportedFormat, type ByteRequest, type LocalTts } from "./ttsCloud";
+import { routed } from "./audioDevices";
 import { pickSystemVoice } from "./voices";
 import { unlockOnGesture } from "./audioUnlock";
 import { mouthBright, mouthLevel, remember, zcr } from "./audio";
@@ -238,7 +239,7 @@ function player(ctx: AudioContext, mine: number, done: () => void) {
 
 const audioCtx = async (mine: number) => {
   webAudio = true;
-  const ctx = (actx ??= new AudioContext());
+  const ctx = (actx ??= routed(new AudioContext()));
   await ctx.resume().catch(() => {}); // iOS: may stay suspended until the next pointerup / touchend warms it
   if (!isRunning(ctx)) watch(); // the tap that would have resumed it may already be gone
   return mine === seq ? ctx : null; // null: cut while waiting; `next` belongs to the newer speak now
@@ -258,7 +259,7 @@ async function unlock(): Promise<boolean> {
     } catch { /* no system voice here: nothing to unlock */ }
   }
   if (!webAudio) return true; // the system voice: speechSynthesis warmed above, no context to resume
-  const ctx = (actx ??= new AudioContext()); // created in the gesture, so iOS starts it running
+  const ctx = (actx ??= routed(new AudioContext())); // created in the gesture, so iOS starts it running
   if (isRunning(ctx)) return true;
   try { await ctx.resume(); } catch { return true; } // a rejected resume cannot be retried: stop listening
   return isRunning(ctx); // still suspended: keep listening for the next tap
@@ -312,7 +313,7 @@ async function fetchLine(req: () => Promise<ByteRequest>): Promise<Chunk[]> {
   const r = await http(url, { method: "POST", headers, body, signal: AbortSignal.timeout(30_000) });
   if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 300)}`);
   if (pcm) return [{ audio: pcm16(await r.arrayBuffer()), rate: pcmRate(r.headers.get("content-type")) }];
-  const buf = await (actx ??= new AudioContext()).decodeAudioData(await r.arrayBuffer()); // a suspended context decodes too
+  const buf = await (actx ??= routed(new AudioContext())).decodeAudioData(await r.arrayBuffer()); // a suspended context decodes too
   return [{ audio: buf.getChannelData(0), rate: buf.sampleRate }];
 }
 // Lines being fetched ahead (prefetch), so speaking one waits for that request instead of sending a second.

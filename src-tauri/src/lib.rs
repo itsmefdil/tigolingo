@@ -1,5 +1,6 @@
 use tauri::Manager;
 
+mod audio_route;
 mod companion;
 mod data;
 mod oauth;
@@ -366,6 +367,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![list_user_courses, check_beta, secret_get, secret_set, stt_ready, stt_models, stt_use, stt_remove, stt_download, transcribe, speech_span, set_background,
             oauth::openrouter_signin, oauth::openrouter_cancel,
+            audio_route::audio_outputs, audio_route::audio_output_set,
             companion::companion_set, companion::companion_status, companion::companion_reply,
             data::data_location, data::set_data_dir, data::dir_ok, data::file_exists, data::lock_read, data::lock_write,
             data::lock_remove, data::backups_list, data::backups_remove, data::copy_file, data::write_text, data::is_sqlite, data::install_db])
@@ -378,6 +380,7 @@ pub fn run() {
             tauri::RunEvent::Exit => {
                 oauth::stop();
                 companion::stop();
+                audio_route::stop();
                 release_stt();
                 release_vad();
                 data::release_lock();

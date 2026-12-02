@@ -656,7 +656,8 @@
         "garden": "Bahçe notları",
         "title": "Başlıklar"
       }
-    }
+    },
+    "audio": "Ses cihazları"
   },
   "rail": {
     "label": "İlerleme",
@@ -1262,5 +1263,13 @@
     "checkTitle": "Girişin, kontrol edildi",
     "checkNoAi": "Girişinin kontrol edilmesi için yapay zekâyı ayarla.",
     "checkFailed": "Giriş kontrol edilemedi."
+  },
+  "audio": {
+    "mic": "Mikrofon",
+    "speaker": "Hoparlör",
+    "default": "Sistem varsayılanı",
+    "test": "Test sesi çal",
+    "gone": "Seçilen cihaz bağlı değil; bağlanana kadar sistem varsayılanı kullanılır.",
+    "noSpeaker": "Hoparlör burada seçilemiyor; sistemin ses ayarlarından seç."
   }
 }

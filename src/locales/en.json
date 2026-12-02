@@ -660,7 +660,8 @@
         "garden": "Garden notes",
         "title": "Titles"
       }
-    }
+    },
+    "audio": "Audio devices"
   },
   "rail": {
     "label": "Progress",
@@ -1270,5 +1271,13 @@
     "checkTitle": "Your entry, checked",
     "checkNoAi": "Set up the AI to have your entry checked.",
     "checkFailed": "The entry could not be checked."
+  },
+  "audio": {
+    "mic": "Microphone",
+    "speaker": "Speaker",
+    "default": "System default",
+    "test": "Play a test sound",
+    "gone": "The one picked before isn't connected; the system default is used until it is.",
+    "noSpeaker": "The speaker can't be picked here; choose it in your system's sound settings."
   }
 }
