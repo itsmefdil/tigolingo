@@ -5,8 +5,8 @@
 import { useSyncExternalStore } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { fetch as tauriFetch } from "@tauri-apps/plugin-http";
-import { getSetting, isCompanion, isTauri } from "./db";
-import { ELEVEN_VOICES, LOCAL_TTS, elevenRequest, localRequest, type ByteRequest, type LocalTts } from "./ttsCloud";
+import { getSetting, isCompanion, isTauri, setSetting } from "./db";
+import { ELEVEN_VOICES, LOCAL_TTS, elevenRequest, localRequest, localVoiceFor, pcm16, pcmRate, supportedFormat, type ByteRequest, type LocalTts } from "./ttsCloud";
 import { pickSystemVoice } from "./voices";
 import { unlockOnGesture } from "./audioUnlock";
 import { mouthBright, mouthLevel, remember, zcr } from "./audio";
@@ -81,7 +81,7 @@ export const ttsSpeaks = (p: TtsProvider, lang: string) => (p === "kokoro" ? lan
 async function engineFor(lang: string, voice?: Voice, p?: TtsProvider, accent?: string): Promise<[Exclude<TtsProvider, "system">, string] | null> {
   p ??= await ttsProvider();
   if (p === "elevenlabs") return ["elevenlabs", await elevenVoice(voice?.gender)];
-  if (p === "local") return ["local", JSON.stringify(await localTts())];
+  if (p === "local") return ["local", JSON.stringify(localVoiceFor(await localTts(), voice?.gender))];
   if (p === "kokoro" && lang.startsWith("en")) {
     const g = voice?.gender ?? "f", region = accent && KOKORO_ACCENT[accent];
     // A character's own Kokoro voice stays when it already has the accent (its first letter: a = American, b = British).
@@ -312,11 +312,11 @@ async function viaBytes(cacheKey: string, req: () => Promise<ByteRequest>, mine:
   const { play, end } = player(ctx, mine, done);
   let hit = cacheKey.startsWith("test:") ? undefined : cache.get(cacheKey); // a test must reach the server
   if (!hit) {
-    const { url, headers, body } = await req();
+    const { url, headers, body, pcm } = await req();
     const r = await http(url, { method: "POST", headers, body, signal: AbortSignal.timeout(30_000) });
-    if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
-    const buf = await ctx.decodeAudioData(await r.arrayBuffer());
-    hit = [{ audio: buf.getChannelData(0), rate: buf.sampleRate }];
+    if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 300)}`);
+    if (pcm) hit = [{ audio: pcm16(await r.arrayBuffer()), rate: pcmRate(r.headers.get("content-type")) }];
+    else { const buf = await ctx.decodeAudioData(await r.arrayBuffer()); hit = [{ audio: buf.getChannelData(0), rate: buf.sampleRate }]; }
   }
   remember(cache, cacheKey, hit);
   if (mine !== seq) return;
@@ -330,10 +330,26 @@ const elevenLine = (text: string, lang: string, voice: string, key?: string, spe
     return elevenRequest(k, voice, text, lang, speed);
   });
 
-/** Settings' test for the local server: no fallback, so an unreachable server throws; resolves once audio starts. */
-export async function sayWithLocal(text: string, c: LocalTts, key?: string | null) {
+/** One line from the local server. If it refuses the audio format and names one it makes (OpenRouter's PCM-only models),
+ *  asks once more in that format; `onFormat` gets the config that worked, to be saved. */
+async function viaLocal(cacheKey: string, c: LocalTts, text: string, rate: number, key: string | null | undefined, mine: number, done: () => void, onFormat?: (c: LocalTts) => void) {
+  try { await viaBytes(cacheKey, async () => localRequest(c, text, rate, key), mine, done); }
+  catch (e) {
+    const f = supportedFormat(e instanceof Error ? e.message : String(e), c.format ?? "mp3");
+    if (!f || mine !== seq) throw e;
+    const next = { ...c, format: f };
+    await viaBytes(cacheKey, async () => localRequest(next, text, rate, key), mine, done);
+    onFormat?.(next);
+  }
+}
+
+/** Settings' test for the local server: no fallback, so an unreachable server throws; resolves once audio starts,
+ *  with the config that worked (its `format` may have changed, see viaLocal). */
+export async function sayWithLocal(text: string, c: LocalTts, key?: string | null): Promise<LocalTts> {
   stopSpeaking();
-  await viaBytes(`test:local\n${text}`, async () => localRequest(c, text, 1, key), seq, () => {});
+  let used = c;
+  await viaLocal(`test:local\n${text}`, c, text, 1, key, seq, () => {}, (n) => { used = n; });
+  return used;
 }
 
 /** Settings' test: speaks with this key and voice, no fallback, so a bad key throws; resolves once audio starts. */
@@ -378,7 +394,9 @@ export async function speak(text: string, lang: string, voice?: Voice, started?:
     try {
       lastEngine = local[0];
       if (local[0] === "elevenlabs") await viaBytes(`elevenlabs:${local[1]}:${rate}\n${text}`, elevenLine(text, lang, local[1], undefined, rate), mine, done);
-      else if (local[0] === "local") await viaBytes(`local:${local[1]}:${rate}\n${text}`, async () => localRequest(JSON.parse(local[1]), text, rate, await getLocalTtsKey().catch(() => null)), mine, done);
+      else if (local[0] === "local") await viaLocal(`local:${local[1]}:${rate}\n${text}`, JSON.parse(local[1]), text, rate, await getLocalTtsKey().catch(() => null), mine, done,
+        // The next lines ask in that format straight away. Saved onto the stored config: `c` has this line's voice in it.
+        (c) => void localTts().then((stored) => setSetting("tts.local", JSON.stringify({ ...stored, format: c.format }))).catch(() => {}));
       else await viaWorker(local[0], text, local[1], mine, done, rate);
       return over;
     } catch (e) {
