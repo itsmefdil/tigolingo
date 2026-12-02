@@ -1,5 +1,5 @@
 # Cheap gate on every push/PR: typecheck, tests and `cargo check` per OS (compiles whisper.cpp, which is
-# what broke the release builds). No bundling or signing; this fork has no release builds (docs/RELEASE.md).
+# what broke the release builds). No bundling or signing: that is release.yml (docs/RELEASE.md).
 name: check
 
 on:

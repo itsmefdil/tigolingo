@@ -7,9 +7,9 @@ import { useApp } from "./store";
 import { cleanNotes } from "./releaseNotes";
 
 const REPO = "itsmefdil/tigolingo";
-/** Off in this personal fork: it publishes no signed releases, and builds are installed by hand (`tauri build`).
- *  Turning it on also needs updater endpoints and a signing key in tauri.conf.json. */
-export const UPDATES = false;
+/** Signed releases from this repo (.github/workflows/release.yml). The public key and the endpoint are in
+ *  tauri.conf.json; the private key is the TAURI_SIGNING_PRIVATE_KEY secret (docs/RELEASE.md). */
+export const UPDATES = true;
 // The boot screen for data from a newer version can't read settings, so it checks the stable channel.
 export const betaOn = async () => (await getSetting("update.beta").catch(() => null)) === "1";
 

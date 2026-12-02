@@ -1,34 +1,37 @@
 # Tigolingo — Development and release
 
-> **Personal fork:** this fork has no releases of its own. The in-app updater is off (`UPDATES` in `src/Update.tsx`, empty
-> `plugins.updater.endpoints`, `createUpdaterArtifacts: false`), because upstream's releases would replace the fork's build.
-> The `tap`, `channel` and `release` workflows and `install.sh` are removed; `check.yml` still builds every push. Build and install by hand: `bun run tauri build`, then the `.deb` from
-> `src-tauri/target/release/bundle/deb/`. The steps below describe upstream's (Sprigo) flow and are kept for reference.
-
-The repo is public, so GitHub Actions' macOS and Windows minutes are free and every build runs in CI. There are no local or Docker builds (see below).
+Releases are built by GitHub Actions and signed for the in-app updater. The repo is public, so the macOS and Windows minutes are free.
 
 ## Flow
 
-1. **Branch:** every change is made on a branch from `master` (`feature/…`, `fix/…`, `chore/…`).
-2. **Merge into test:** push the branch, open a PR against `test` and merge it. Small changes can be merged into `test` directly with `--no-ff`, without a PR. Push `test`.
-   - `check` runs on every push to `test` and every PR: typecheck, tests, and `cargo check` on three operating systems (whisper.cpp included). Most errors that would break a release build are caught here.
-3. **Smoke test before release:** before `test` goes to `master`, run the release build without publishing:
+1. **Branch and PR:** every change is made on a branch from `master` and merged with a PR. `check` runs on every PR and every push to `master`: typecheck, unit and e2e tests, and `cargo check` on three operating systems (whisper.cpp included).
+2. **Smoke test (optional):** build every platform without publishing anything:
    ```bash
-   gh workflow run release.yml --ref test
+   gh workflow run release.yml --ref master
    ```
-   Continue when all four builds are green (~15 min, in parallel). Packaging and signing errors show up here, before the tag.
-4. **Master = live:** `test` → `master` only with explicit approval. Bump the version first (`package.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml`, then `cargo update -p sprigo --offline` in `src-tauri`). `check` runs again on the push to `master`.
-5. **Release:** when `check` is green on `master`, push a tag:
+   Packaging errors show up here, before a tag. The Linux AppImages are kept as run artifacts.
+3. **Bump the version** in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then run `cargo update -p tigolingo --offline` in `src-tauri`. Merge it like any change.
+4. **Tag:** when `check` is green on `master`:
    ```bash
-   git tag v1.3.0 && git push origin v1.3.0
+   git tag v1.17.0 && git push origin v1.17.0
    ```
-   `release` runs the four builds and uploads the files and a merged `latest.json` to a **draft** release.
-6. **Publish:** publish the draft by hand. The in-app updater only sees published releases, so this is the last gate. If a build is red, the draft is not published; the fix ships as a new version.
-   Publishing also runs `tap`, which bumps the Homebrew cask in [ozerozdas/homebrew-tap](https://github.com/ozerozdas/homebrew-tap) (needs the `HOMEBREW_TAP_TOKEN` secret). `install.sh` always reads the latest release, so it needs nothing.
-   The release notes are what the app shows once, in "What's new", on the first launch after the update. The draft has GitHub's generated PR list: trim it to what learners care about before publishing.
-7. **Beta (optional):** to let beta testers (Settings → Beta updates) try a version first, tag it with a numeric pre-release part, e.g. `v1.8.0-1` (Windows installers only accept numbers there), with the same version in the three files. The draft is a pre-release; publishing it runs `channel`, which copies its `latest.json` to the `updater-beta` release that beta apps check. Stable releases are copied there too, so beta testers also get them. Pre-releases skip `tap` and never become `releases/latest`.
+   `release` creates a **draft** release, builds macOS (Apple silicon, Intel), Windows (x64, ARM) and Linux (x64, ARM) in parallel, and uploads the installers, their signatures and a merged `latest.json`.
+5. **Publish:** when every build is green, check that `latest.json` lists all platforms, edit the notes, and publish the draft. The in-app updater only sees published releases, so this is the last gate. The notes are what the app shows once, in "What's new", after the update: trim GitHub's generated PR list to what a learner cares about. If a build is red, don't publish; the fix ships as a new version.
+6. **Beta (optional):** a tag with a numeric pre-release part (`v1.18.0-1`, the same version in the three files) makes a pre-release. Publishing it runs `channel`, which copies its `latest.json` to the `updater-beta` release that apps with **Settings → Beta updates** check. Stable releases are copied there too. Pre-releases never become `releases/latest`.
 
-**Model guidance:** when the recommended local model or the measurements in Settings change, run `bun run bench` → `bun run eval` → `bun run guide` on the release machine and commit `src/modelGuideData.ts` (provenance rules in [CONTRIBUTING.md](CONTRIBUTING.md)).
+## Signing key
+
+The updater only installs builds signed with the key whose public half is `plugins.updater.pubkey` in `tauri.conf.json`.
+
+- The private key and its password are the repo secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`. The maintainer's copy is in `~/.tauri/tigolingo.key` (password in `tigolingo.key.password`).
+- Keep a backup of both outside this computer. **Without the key, installed apps can never be updated again**: a new key means everyone reinstalls by hand.
+- To set the secrets again:
+  ```bash
+  gh secret set TAURI_SIGNING_PRIVATE_KEY < ~/.tauri/tigolingo.key
+  gh secret set TAURI_SIGNING_PRIVATE_KEY_PASSWORD < ~/.tauri/tigolingo.key.password
+  ```
+
+**Model guidance:** when the recommended local model or the measurements in Settings change, run `bun run bench` → `bun run eval` → `bun run guide` and commit `src/modelGuideData.ts` (provenance rules in [CONTRIBUTING.md](../CONTRIBUTING.md)).
 
 ## Why no local or Docker builds
 
