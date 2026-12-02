@@ -151,4 +151,4 @@ Data lives under the app id `com.itsmefdil.tigolingo`, for example `~/.config/co
 
 Built on [Sprigo](https://github.com/ozerozdas/sprigo) by [Mehmet Özer Özdaş](https://mehmetozer.dev).
 
-[MIT](LICENSE). The original copyright notice is kept.
+[MIT](LICENSE). The original copyright notice is kept. Bundled third-party components and their licenses: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

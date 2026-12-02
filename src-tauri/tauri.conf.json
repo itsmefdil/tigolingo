@@ -34,9 +34,12 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
-    "resources": [
-      "resources/*"
-    ],
+    "resources": {
+      "resources/*": "resources/",
+      "../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
+      "../LICENSE": "LICENSE",
+      "../licenses/*": "licenses/"
+    },
     "linux": {
       "appimage": {
         "bundleMediaFramework": true
