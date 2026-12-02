@@ -188,10 +188,10 @@ svg{display:block}
 .btn-block{width:100%}
 
 /* ===== Learn path ===== */
-/* Bottom-up path: unit 1 sits at the bottom and each unit's header is pinned under its lessons. DOM order stays ascending. */
-.path-stack,.path-stack > .unit,.path{flex-direction:column-reverse}
+/* Top-down path: unit 1 at the top, each unit's header above its lessons and pinned under the search box while they scroll. */
+.path-stack,.path-stack > .unit,.path{flex-direction:column}
 .path-stack,.path-stack > .unit{display:flex}
-/* Biome (src/biomes.ts): tint behind the path, ground scene under unit 1, unit heads in the biome colour. */
+/* Biome (src/biomes.ts): tint behind the path, ground scene at its end, unit heads in the biome colour. */
 .path-stack{background:var(--bt);border-radius:var(--r-sheet);overflow:clip;padding:0 var(--s-4)}
 html[data-theme="dark"] .path-stack{background:var(--btd)}
 .biome-ground{margin:0 calc(-1 * var(--s-4));line-height:0;height:72px;overflow:hidden}
@@ -207,13 +207,13 @@ html[data-theme="dark"] .biome-scene .sky{fill:transparent}
 .biome-thumb{flex:none;width:56px;height:40px;border-radius:var(--r-sm);overflow:hidden}
 .unit-head{
   position:relative;z-index:5;overflow:hidden;
-  background:var(--green);color:var(--on-accent);border-radius:var(--r-card);padding:var(--s-5);margin:var(--s-3) 0 var(--s-6);
+  background:var(--green);color:var(--on-accent);border-radius:var(--r-card);padding:var(--s-5);margin:var(--s-6) 0 var(--s-3);
   box-shadow:0 var(--edge-2) 0 var(--green-dark);
 }
-/* Only the head of the unit holding the viewport's bottom edge may pin (usePinnedHeads, Learn.tsx); left to
-   CSS alone every unit still reaching below the fold drags its head up to the same spot over the right one. */
-.unit[data-pinned] > .unit-head{position:sticky;bottom:12px}
-/* The summit at the top of the path (column-reverse, so the last child in DOM is the top). */
+/* Only the head of the unit at the line under the sticky search box pins (usePinnedHeads, Learn.tsx, which also sets
+   --pin-top): a sticky head on every unit gave each its own compositing layer in WebKitGTK and the page flickered. */
+.unit[data-pinned] > .unit-head{position:sticky;top:var(--pin-top,0px)}
+/* The summit at the end of the path, below the last unit: the next level. */
 .summit{
   display:flex;flex-direction:column;align-items:center;gap:var(--s-2);padding:var(--s-5) 0 var(--s-3);
   color:var(--text-muted);font-size:var(--fs-13);font-weight:800;letter-spacing:var(--tr-wide);text-transform:uppercase;text-align:center;
@@ -232,7 +232,7 @@ html[data-theme="dark"] .biome-scene .sky{fill:transparent}
 .unit-skip:hover{background:rgb(0 0 0 / .28)}
 .unit-skip svg{width:16px;height:16px}
 /* Bottom-right of the content column, never over the sidebar or the rail. */
-.scroll-btns{position:fixed;right:max(16px,calc((100vw - var(--sidebar-w) - var(--center-w)) / 2));bottom:128px;z-index:20;display:flex;flex-direction:column;gap:var(--s-3)} /* above a pinned unit head (bottom 12 + ~96 tall) */
+.scroll-btns{position:fixed;right:max(16px,calc((100vw - var(--sidebar-w) - var(--center-w)) / 2));bottom:40px;z-index:20;display:flex;flex-direction:column;gap:var(--s-3)}
 @media(min-width:1100px){
   /* Right edge of the .center column: .main-inner inset + rail + gap, or the band edge when it is clamped. */
   .scroll-btns{--sb-edge:calc(var(--rail-w) + var(--s-7) + var(--s-5));
@@ -243,7 +243,7 @@ html[data-theme="dark"] .biome-scene .sky{fill:transparent}
 .scroll-btn.here{color:var(--gold-dark)}
 .scroll-btn.here > :first-child{transform:none}
 .scroll-btn[data-tip]:hover::after{left:auto;right:calc(100% + 8px);bottom:50%;transform:translateY(50%)}
-@media (max-width:767px){.scroll-btns{bottom:200px}}
+@media (max-width:767px){.scroll-btns{bottom:112px}} /* above the bottom nav */
 .unit-head .uh-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4)}
 .unit-head .guidebook{
   display:flex;align-items:center;gap:var(--s-3);background:rgba(255,255,255,.18);
@@ -466,7 +466,6 @@ button[aria-busy="true"]{cursor:progress}
   .more-menu{position:fixed;right:8px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:51;min-width:210px;display:flex;flex-direction:column;gap:var(--s-1);padding:var(--s-3);border:2px solid var(--border);border-radius:var(--r);background:var(--card);box-shadow:var(--elev);animation:more-up .15s ease-out}
   @keyframes more-up{from{opacity:0;transform:translateY(8px)}}
   .center{padding-bottom:140px}
-  .unit[data-pinned] > .unit-head{bottom:calc(76px + env(safe-area-inset-bottom))}
   .ex-title{font-size:var(--fs-20)}
 }
 /* One iteration too: an infinite animation at .01ms loops thousands of times a second and flickers
