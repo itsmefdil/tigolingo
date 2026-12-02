@@ -2,46 +2,91 @@
 
 <h1 align="center">Tigolingo</h1>
 
-<p align="center"><b>A personal fork of <a href="https://github.com/ozerozdas/sprigo">Sprigo</a>, the free, open-source language-learning app by Mehmet Özer Özdaş.</b><br>Lessons, stories and live conversation practice with an AI tutor, on your own computer.</p>
+<p align="center"><b>Learn a language with an AI tutor, on your own computer.</b><br>Structured courses, AI-written lessons, stories, roleplay and live conversation practice. A desktop app for Linux, Windows and macOS.</p>
 
-<p align="center"><img src="docs/screenshots/tigolingo/banner.jpg" width="880" alt="Tigolingo: learn a language with an AI tutor on your own computer. Live lessons that listen and skip background noise, voices from OpenRouter, 9router or your server, pick your microphone and speaker, now in Bahasa Indonesia. Beside it, the Learn page."></p>
+<p align="center"><img src="docs/screenshots/tigolingo/banner.jpg" width="880" alt="Tigolingo: learn a language with an AI tutor on your own computer. Live lessons that listen and skip background noise, voices from many AI providers, pick your microphone and speaker, now in Bahasa Indonesia. Beside it, the Learn page."></p>
 
 > [!NOTE]
-> This is a fork maintained by Fadilah Riczky for personal use. It is not affiliated with or supported by the Sprigo project, and changes here are not sent upstream. For the original app, its releases, wiki and community, go to **[ozerozdas/sprigo](https://github.com/ozerozdas/sprigo)**.
+> Tigolingo is a fork of [Sprigo](https://github.com/ozerozdas/sprigo) by Mehmet Özer Özdaş, maintained by Fadilah Riczky for personal use.
 
-## What's different from Sprigo
+## What you can do
 
-- **Self-hosted and cloud speech.** Text to speech can use any OpenAI-compatible speech server, such as 9router or OpenRouter, with a custom address and API key, a separate voice for male characters, and PCM-only models. Speech recognition can use an OpenAI-compatible transcription server too, so the local Whisper model is optional.
-- **Faster live lessons.** Reasoning is turned off for OpenRouter models, the next sentence's audio is fetched while the current one plays, and fewer "hmm" fillers play. A reply the learner has already talked over is dropped and rewritten, so answers no longer arrive a turn late.
-- **Better listening in live lessons.** A mic level bar shows when the app is hearing you and when it is writing down what you said. Background noise such as doors, fans and typing is ignored (checked by the Silero speech detector). A mic's DC offset no longer stops it from noticing pauses.
-- **Audio devices.** Settings → AI & voice → Audio devices picks the microphone and the speaker. On Linux, the speaker is switched through PulseAudio / PipeWire.
-- **Top-down learning path.** The Learn page reads from top to bottom, unit 1 first, and the current unit's header stays pinned under the search box.
-- **Bahasa Indonesia.** The interface is translated into Indonesian, and Indonesian can be the learner's native language for explanations and title translations.
-- **Smooth scrolling on Linux.** WebKitGTK's DMA-BUF renderer is turned off at startup (it made the window flicker on AMD GPUs), and paint-heavy CSS was removed from the Learn page.
-- **No auto-updates.** The upstream updater and release workflows are off, so an upstream release never replaces this build.
+### Courses
+
+| Course | Levels |
+|---|---|
+| English, Spanish, French, German, Turkish, Hungarian | A1 → C2 |
+| Dutch | A1 → C1 |
+| Japanese | JLPT N5 |
+| Italian, Portuguese, Romanian | A1 |
+
+- Each level has 10 units of 4 lessons, a basket of coins after each unit and a checkpoint at the end.
+- Each unit has a guidebook of its words and grammar, explained in your language.
+- A unit test or level test lets you skip ahead.
+- Courses are plain YAML files in [`courses/`](courses). Japanese is shown on its own scale (N5–N1) instead of A1–C1.
+
+### Lessons
+
+- **AI-written exercises.** Translate, fill in the blank, match pairs, word bank, listen and pick, listen and type, pick the picture, fix the mistake, dialogues and speaking. The AI writes them from each lesson's words and grammar, and checks them before you see them.
+- **They adapt to you.** Lessons bring back your recent mistakes. A harder **Legendary** run turns a finished lesson gold.
+- **Tap any word** to see its meaning, dictionary form and an example.
+
+### Speaking and conversation
+
+- **Live lesson.** A video-call lesson with one of six animated tutors, with live captions. You can cut in while the tutor talks. Open the practice panel to do exercises together while the tutor follows along.
+- **Speaking coach.** Live lessons measure your response time, pauses, answer length and switches to your own language. The tutor adapts during the call, and your profile shows how you improve. No audio is recorded.
+- **Stories and roleplay.** Read a story for each unit, then chat or call characters in real-life scenes and get corrections as you go.
+- **Rehearse a real conversation.** Say who you need to talk to and about what. The character plays the part with no corrections, then you get a short debrief.
+- **The tutor remembers you.** After a conversation it keeps a few facts about you (interests, goals, what you find hard) for later lessons. You can see, edit or forget them, or turn memory off.
+
+### Practice
+
+- Fix your mistakes, listening and speaking drills, flashcards from your word list, verb conjugation drills (in the languages that have them), Match Madness and a timed challenge.
+- Writing practice for each unit, with corrections.
+- Notes for each unit, and a grammar overview of everything you have learned.
+- Search across units, lessons, words, grammar and your guidebooks.
+
+### Progress and motivation
+
+- XP, coins, hearts, daily quests, a shop, a streak, friends and a local league.
+- **Your garden.** A tree grows with your lessons, stays green while you keep your streak and grows a fruit for each level you pass. Each level has its own landscape, from meadow to summit.
+- Charts of your XP, accuracy and speaking over time, plus achievements and reminders.
+
+### AI, voices and audio
+
+- **AI model.** Local: [Ollama](https://ollama.com/download) or [LM Studio](https://lmstudio.ai). Cloud: OpenAI, Anthropic, Gemini, OpenRouter or any OpenAI-compatible server, with your own key. Settings shows the tokens used per month.
+- **Speech recognition.** It runs inside the app (whisper.cpp), with a speech detector that ignores doors, fans and typing. Deepgram or any OpenAI-compatible transcription server can be used instead.
+- **Voices.** The system voice, Piper (fast, local), Kokoro (most natural, English only), or a cloud voice from many providers (any OpenAI-compatible speech server, including your own). You can give male characters a separate voice.
+- **Audio devices.** Pick the microphone and the speaker in Settings. A level bar shows when the app hears you.
+
+### Your data and the app
+
+- Progress stays in a local SQLite database with daily backups. API keys are kept in the system keychain.
+- You can move the data folder (for example to a synced folder), export and import it.
+- Several profiles can share one computer, optionally with a PIN.
+- **Use it on your phone.** Turn on **Settings → Use on your phone** and open the app in your phone's browser over [Tailscale](https://tailscale.com). Your data, speech recognition and local AI stay on the computer. See [MOBILE.md](docs/MOBILE.md).
+- Light and dark themes. The interface is in English, Bahasa Indonesia, Turkish, German, French, Spanish, Hungarian, Italian, Portuguese or Russian.
 
 ## Screenshots
 
 | | |
 |---|---|
-| <img src="docs/screenshots/tigolingo/tts-server.jpg" alt="Speech server settings filled in for OpenRouter: address, model, a female and a male voice, API key"> | <img src="docs/screenshots/tigolingo/audio-devices.jpg" alt="Audio devices sheet with a mic level bar, microphones and speakers, a Bluetooth speaker picked"> |
-| Text to speech from your own or a cloud speech server | Pick the microphone and the speaker |
-| <img src="docs/screenshots/tigolingo/settings-voice.jpg" alt="Settings, AI and voice tab: AI provider, token usage, text to speech, speech recognition and audio devices"> | <img src="docs/screenshots/tigolingo/learn-id.jpg" alt="The Learn page in Indonesian"> |
-| Settings → AI & voice | The interface in Bahasa Indonesia |
-
-Taken from the dev build in a browser, with a mocked local AI and sample device names.
-
-## Your data
-
-Data stays where Sprigo kept it, but under the new app id: `com.itsmefdil.tigolingo` instead of `com.ozerozdas.sprigo` (for example `~/.config/com.itsmefdil.tigolingo` on Linux). To bring Sprigo data over, close both apps and copy the old folders to the new names. API keys are stored in the system keychain under the new id, so enter them again or copy them too.
-
-## Known issues
-
-- In live lessons, the tutor's voice comes out broken on a Bluetooth (A2DP) speaker. WebKitGTK opens a new audio stream for each sentence, and the speaker drops the start of each one. The built-in speaker works.
+| <img src="docs/screenshots/live.jpg" alt="A live lesson with an animated tutor and captions"> | <img src="docs/screenshots/practice.jpg" alt="The practice panel open beside the tutor"> |
+| Live lesson | Practice with the tutor |
+| <img src="docs/screenshots/lesson.jpg" alt="A lesson exercise"> | <img src="docs/screenshots/roleplay.jpg" alt="A roleplay chat with corrections"> |
+| Lessons | Roleplay chat |
+| <img src="docs/screenshots/tigolingo/learn-id.jpg" alt="The Learn page in Indonesian"> | <img src="docs/screenshots/tigolingo/audio-devices.jpg" alt="Audio devices sheet with a mic level bar, microphones and speakers"> |
+| The Learn page, in Bahasa Indonesia | Microphone and speaker |
+| <img src="docs/screenshots/tigolingo/settings-voice.jpg" alt="Settings, AI and voice tab"> | <img src="docs/screenshots/tigolingo/tts-server.jpg" alt="Cloud speech server settings: address, model, voices and API key"> |
+| Settings → AI & voice | Cloud or self-hosted voices |
 
 ## Build and run
 
-There are no prebuilt releases. Build from source. You need [Bun](https://bun.sh), Node.js 22 or newer (the unit tests run on `node --test`), Rust, and the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
+There are no prebuilt releases, so build from source. You need:
+- [Bun](https://bun.sh);
+- Node.js 22 or newer (the unit tests run on `node --test`);
+- Rust;
+- the [Tauri prerequisites](https://tauri.app/start/prerequisites/).
 
 ```bash
 bun install --frozen-lockfile
@@ -52,20 +97,26 @@ bun run test           # unit tests (`bun test` is Bun's own runner, not these)
 bun run test:e2e       # UI flows in Chromium; first time: bunx playwright install chromium
 ```
 
-## AI model
+Then pick an AI provider in **Settings → AI & voice → AI provider**.
 
-Pick a provider in **Settings → AI & voice → AI provider**:
-- local: [Ollama](https://ollama.com/download) or [LM Studio](https://lmstudio.ai);
-- cloud: OpenAI, Anthropic, Gemini, OpenRouter, or any OpenAI-compatible server, with your own key.
+## Known issues
 
-The upstream wiki's [AI Model Setup](https://github.com/ozerozdas/sprigo/wiki/AI-Model-Setup) page still applies.
+- In live lessons, the tutor's voice breaks up on a Bluetooth (A2DP) speaker. WebKitGTK opens a new audio stream for each sentence, and the speaker drops the start of each one. The built-in speaker works.
+- On Linux, WebKitGTK's DMA-BUF renderer is turned off at startup because it made the window flicker on AMD GPUs.
+- The app does not update itself. Pull and rebuild to update.
+
+## Your data folder
+
+Data lives under the app id `com.itsmefdil.tigolingo`, for example `~/.config/com.itsmefdil.tigolingo` on Linux. To bring over Sprigo data, close both apps and copy the `com.ozerozdas.sprigo` folders to the new names. API keys are stored in the keychain under the new id, so enter them again.
 
 ## Documentation
 
-The developer docs come from Sprigo and still describe this codebase: [features](docs/FEATURES.md), [architecture](docs/ARCHITECTURE.md), [design decisions](docs/DECISIONS.md), [phone companion](docs/MOBILE.md). User guides are in the [Sprigo wiki](https://github.com/ozerozdas/sprigo/wiki).
+- [Architecture](docs/ARCHITECTURE.md)
+- [Design decisions](docs/DECISIONS.md)
+- [Phone companion](docs/MOBILE.md)
 
 ## Credits and license
 
-Tigolingo is built on [Sprigo](https://github.com/ozerozdas/sprigo) by [Mehmet Özer Özdaş](https://mehmetozer.dev). All the original work (courses, lessons, the tutor, the app itself) is his. If you like the app, [support the original project](https://buymeacoffee.com/ozerozdas).
+Built on [Sprigo](https://github.com/ozerozdas/sprigo) by [Mehmet Özer Özdaş](https://mehmetozer.dev).
 
-[MIT](LICENSE), the same license as Sprigo. The original copyright notice is kept.
+[MIT](LICENSE). The original copyright notice is kept.
