@@ -256,27 +256,31 @@ function ScrollButtons() {
   </div>;
 }
 
-/** Only the head of the unit that holds the bottom edge of the viewport may pin. Left to CSS alone,
- *  every unit reaching below the fold drags its head up to the same spot and covers the right one. */
-function usePinnedHeads() {
+/** Unit heads pin just under the sticky search box (--pin-top: the box's height), one at a time: the head of the unit
+ *  crossing that line gets `data-pinned`. WebKitGTK gives every sticky element its own compositing layer, and a sticky
+ *  head on every unit made the whole page flicker while scrolling. An IntersectionObserver on a one-pixel band at the
+ *  line reports only the crossings, instead of a scroll handler running each frame (which lags the scroll and jitters). */
+function usePinnedHeads(ready: boolean, key: unknown) {
   useEffect(() => {
-    let raf = 0;
-    const check = () => {
-      raf = 0;
-      const fold = innerHeight;
-      for (const u of document.querySelectorAll<HTMLElement>(".path-stack > .unit")) {
-        const r = u.getBoundingClientRect();
-        u.toggleAttribute("data-pinned", r.top < fold && r.bottom >= fold);
-      }
+    const box = document.querySelector<HTMLElement>(".search-box");
+    const units = [...document.querySelectorAll<HTMLElement>(".path-stack > .unit")];
+    if (!box || !units.length) return;
+    let io: IntersectionObserver | undefined;
+    const observe = () => {
+      const top = box.offsetHeight;
+      document.documentElement.style.setProperty("--pin-top", `${top}px`);
+      io?.disconnect();
+      io = new IntersectionObserver((entries) => {
+        for (const e of entries) e.target.toggleAttribute("data-pinned", e.isIntersecting);
+      }, { rootMargin: `${-top}px 0px ${-(innerHeight - top - 1)}px 0px` });
+      units.forEach((u) => io!.observe(u));
     };
-    const queue = () => { if (!raf) raf = requestAnimationFrame(check); };
-    check();
-    addEventListener("scroll", queue, { passive: true }); addEventListener("resize", queue);
-    return () => {
-      removeEventListener("scroll", queue); removeEventListener("resize", queue);
-      cancelAnimationFrame(raf);
-    };
-  }, []);
+    observe();
+    const ro = new ResizeObserver(observe); // the box grows with search results; the window resizes
+    ro.observe(box);
+    addEventListener("resize", observe);
+    return () => { ro.disconnect(); io?.disconnect(); removeEventListener("resize", observe); };
+  }, [ready, key]);
 }
 
 let setupOffered = false;
@@ -345,8 +349,8 @@ export function Learn() {
   const { t } = useTranslation();
   const { course, enrollment, done, viewLevel, openSheet, courseErrors, ai, profile } = useApp();
   const shownLevel = viewLevel ?? enrollment?.level;
-  usePinnedHeads();
-  // The path grows upward, so open on the lesson to do next instead of the page top.
+  usePinnedHeads(!!(course && enrollment), `${enrollment?.id}:${shownLevel}:${done.size}`); // re-observe when the units change
+  // Open on the lesson to do next instead of the page top: further units may sit far down the path.
   useLayoutEffect(() => {
     const saved = Date.now() < jumpTo.until ? document.querySelector(`[data-unit="${jumpTo.unit}"]`) : null;
     const target = saved ?? document.querySelector(".node.current") ?? document.querySelector(".node.locked") ?? [...document.querySelectorAll(".node")].pop();
@@ -391,7 +395,7 @@ export function Learn() {
   const { units, remaining } = buildPath(course.levels[level]!, level, done);
   const total = course.levels[level]!.units.reduce((a, u) => a + u.steps.length, 0);
   const levels = levelsOf(course);
-  const nextLevel = levels[levels.indexOf(level) + 1]; // the goal at the top of this path
+  const nextLevel = levels[levels.indexOf(level) + 1]; // the goal at the end of this path
   const levelName = (l: Cefr) => t(`levels.${l}`, { defaultValue: course.levels[l]?.title ?? l });
   return (
     <>
@@ -403,13 +407,13 @@ export function Learn() {
       </button>
       {level === enrollment.level && <LevelCard level={level} remaining={remaining} total={total} />}
       <div className="path-stack" style={biomeVars(level)}>
-        <div className="biome-ground" aria-hidden="true" dangerouslySetInnerHTML={{ __html: biomeScene(level, 72) }} />
         {units.map((u) => <UnitSection u={u} level={level} subs={shown} native={native} key={u.id} />)}
-        {/* The stack is column-reverse: last in DOM is the top of the path, past the highest unit. */}
+        {/* The end of the path, below the last unit: the next level, then the biome's ground. */}
         <p className="summit">
           <Icon name="summit" />
           <span>{nextLevel ? t("learn.summit", { level: levelName(nextLevel) }) : t("learn.summitEnd")}</span>
         </p>
+        <div className="biome-ground" aria-hidden="true" dangerouslySetInnerHTML={{ __html: biomeScene(level, 72) }} />
       </div>
       <ScrollButtons />
     </>
