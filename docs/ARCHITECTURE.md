@@ -47,7 +47,7 @@ flowchart LR
 
 ### Build and release
 
-Pure logic (activities, course parsing, migrations, the league, timing and more) is written without imports from Vite or Tauri, so `node --test` runs it directly. CI builds macOS (Apple silicon and Intel), Windows and Linux on every tagged release and publishes signed updates for the in-app updater.
+Pure logic (activities, course parsing, migrations, the league, timing and more) is written without imports from Vite or Tauri, so `node --test` runs it directly. CI builds macOS (Apple silicon), Windows (x64) and Linux (x64) on every tagged release and publishes signed updates for the in-app updater.
 
 Design decisions and their reasons are in [docs/DECISIONS.md](DECISIONS.md).
 

@@ -2,6 +2,7 @@ name: experimental web edition
 
 on:
   push:
+    branches: ["**"] # not on release tags
     paths: ["deploy/web/**"]
   pull_request:
     paths: ["deploy/web/**"]

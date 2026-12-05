@@ -4,18 +4,18 @@ Releases are built by GitHub Actions and signed for the in-app updater. The repo
 
 ## Flow
 
-1. **Branch and PR:** every change is made on a branch from `master` and merged with a PR. `check` runs on every PR and every push to `master`: typecheck, unit and e2e tests, and `cargo check` on three operating systems (whisper.cpp included).
+1. **Branch and PR:** every change is made on a branch from `master` and merged with a PR. `check` runs on every PR that touches more than docs: typecheck, unit and e2e tests, and `cargo check` on Linux (whisper.cpp included). It no longer runs on pushes to `master` (the PR already checked that code). For `cargo check` on macOS and Windows too, start it by hand: Actions → check → Run workflow.
 2. **Smoke test (optional):** build every platform without publishing anything:
    ```bash
    gh workflow run release.yml --ref master
    ```
    Packaging errors show up here, before a tag. The Linux AppImages are kept as run artifacts.
 3. **Bump the version** in `package.json`, `src-tauri/tauri.conf.json` and `src-tauri/Cargo.toml`, then run `cargo update -p tigolingo --offline` in `src-tauri`. Merge it like any change.
-4. **Tag:** when `check` is green on `master`:
+4. **Tag:** when `check` was green on the merged PRs:
    ```bash
    git tag v1.17.0 && git push origin v1.17.0
    ```
-   `release` creates a **draft** release, builds macOS (Apple silicon, Intel), Windows (x64, ARM) and Linux (x64, ARM) in parallel, and uploads the installers, their signatures and a merged `latest.json`.
+   `release` creates a **draft** release, builds macOS (Apple silicon), Windows (x64) and Linux (x64) in parallel, and uploads the installers, their signatures and a merged `latest.json`.
 5. **Publish:** when every build is green, check that `latest.json` lists all platforms, edit the notes, and publish the draft. The in-app updater only sees published releases, so this is the last gate. The notes are what the app shows once, in "What's new", after the update: trim GitHub's generated PR list to what a learner cares about. If a build is red, don't publish; the fix ships as a new version.
 6. **Beta (optional):** a tag with a numeric pre-release part (`v1.18.0-1`, the same version in the three files) makes a pre-release. Publishing it runs `channel`, which copies its `latest.json` to the `updater-beta` release that apps with **Settings → Beta updates** check. Stable releases are copied there too. Pre-releases never become `releases/latest`.
 

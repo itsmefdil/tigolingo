@@ -102,8 +102,8 @@ Get the installer for your system from the [latest release](https://github.com/i
 | System | File |
 |---|---|
 | Linux | `.deb` (Debian, Ubuntu), `.rpm` (Fedora), or `.AppImage` (any distribution) |
-| Windows | `.exe` or `.msi` (x64 and ARM) |
-| macOS | `.dmg` (Apple silicon `aarch64`, Intel `x64`) |
+| Windows | `.exe` or `.msi` (x64) |
+| macOS | `.dmg` (Apple silicon) |
 
 The macOS app is not notarized by Apple. After moving it to Applications, run this once, or macOS says the app is damaged:
 
