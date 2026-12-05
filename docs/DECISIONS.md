@@ -12,7 +12,7 @@ Architecture: [ARCHITECTURE.md](ARCHITECTURE.md)
 **A2. Target operating systems**
 - macOS only · macOS + Windows · macOS + Windows + Linux
 - Decision: macOS first; Tauri makes the others cheap later.
-- **Later:** macOS (Apple silicon and Intel), Windows and Linux are all built in CI.
+- **Later:** macOS (Apple silicon), Windows (x64) and Linux (x64) are built in CI. Intel macOS and ARM Linux/Windows builds were dropped in 2026-12 to cut GitHub Actions usage.
 
 **A3. UI framework**
 - React + TS · Svelte · Vanilla (use the prototype as is)

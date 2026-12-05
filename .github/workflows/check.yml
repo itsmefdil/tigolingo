@@ -1,11 +1,20 @@
-# Cheap gate on every push/PR: typecheck, tests and `cargo check` per OS (compiles whisper.cpp, which is
+# Cheap gate on every push/PR: typecheck, tests and `cargo check` on Linux (compiles whisper.cpp, which is
 # what broke the release builds). No bundling or signing: that is release.yml (docs/RELEASE.md).
+# Docs-only changes skip it. Pushes to master skip it too: the PR already ran it on the same code.
+# For a macOS/Windows `cargo check`, run it by hand (Actions → check → Run workflow).
 name: check
 
 on:
-  push:
-    branches: [master, test]
   pull_request:
+    paths-ignore: ["**.md", "docs/**", "LICENSE*", "**.png", "**.jpg", "**.svg", "deploy/web/**"]
+  push:
+    branches: [test]
+  workflow_dispatch:
+    inputs:
+      all-os:
+        description: Also cargo check macOS and Windows
+        type: boolean
+        default: true
 
 # Read-only token: the jobs run repo code (tests, build scripts) after checkout persists the token.
 permissions:
@@ -49,20 +58,14 @@ jobs:
           name: playwright-report
           path: playwright-report/
 
+  # Linux on every PR; macOS (10x the minutes) and Windows (2x) only on a manual run with all-os.
   rust:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: macos-latest
-            target: aarch64-apple-darwin
-          - platform: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-          - platform: windows-latest
-            target: x86_64-pc-windows-msvc
-          - platform: windows-11-arm # only caught at release time before (#40)
-            target: aarch64-pc-windows-msvc
-    runs-on: ${{ matrix.platform }}
+        # not `include`: an include entry that matches no platform becomes a job of its own
+        os: ${{ fromJSON(inputs.all-os && '[{"platform":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu"},{"platform":"macos-latest","target":"aarch64-apple-darwin"},{"platform":"windows-latest","target":"x86_64-pc-windows-msvc"}]' || '[{"platform":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu"}]') }}
+    runs-on: ${{ matrix.os.platform }}
     env:
       # ponytail: mirrors bundle.macOS.minimumSystemVersion (tauri build sets it from there); keep in sync
       MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -76,7 +79,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           toolchain: stable
-          targets: ${{ matrix.target }}
+          targets: ${{ matrix.os.target }}
       - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
         with:
           workspaces: src-tauri
@@ -84,16 +87,11 @@ jobs:
         shell: bash
         # cargo check only needs these paths to exist, not their contents
         run: mkdir -p dist && echo '<!doctype html>' > dist/index.html && touch src-tauri/resources/ggml-base-q5_1.bin
-      # ggml refuses MSVC on ARM, so whisper.cpp builds with clang-cl through Ninja.
-      - name: Windows ARM compiler
-        if: matrix.platform == 'windows-11-arm'
-        shell: bash
-        run: printf 'CMAKE_GENERATOR=Ninja\nCC=clang-cl\nCXX=clang-cl\nCXXFLAGS=/EHsc\n' >> "$GITHUB_ENV"
       # The cached CMakeCache.txt keeps the old MSVC path; when the runner image updates Visual Studio,
       # whisper-rs-sys fails with "CMAKE_ASM_COMPILER is not a full path". Drop it so CMake reconfigures.
       - name: Drop stale CMake cache
         if: runner.os == 'Windows'
         shell: bash
         run: find src-tauri/target -name CMakeCache.txt -path '*whisper-rs-sys*' -delete 2>/dev/null || true
-      - run: cargo check --locked --target ${{ matrix.target }}
+      - run: cargo check --locked --target ${{ matrix.os.target }}
         working-directory: src-tauri
